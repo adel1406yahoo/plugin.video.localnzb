@@ -1,0 +1,400 @@
+# Kodi Media Center language file
+# Addon Name: Local NZB Streaming
+# Addon id: plugin.video.localnzb
+# Addon Provider: Adel
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+
+msgctxt "#30001"
+msgid "Usenet Server (Primary)"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Configure your main Usenet NNTP server credentials."
+msgstr ""
+
+msgctxt "#30003"
+msgid "Primary NNTP Server"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Host (e.g. news.newshosting.com)"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Hostname or IP address of your primary Usenet provider."
+msgstr ""
+
+msgctxt "#30012"
+msgid "Port (563 SSL / 119 Plain)"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Standard NNTP ports are 563 (SSL/TLS) or 119 (unencrypted)."
+msgstr ""
+
+msgctxt "#30014"
+msgid "Use SSL / TLS"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Enable encrypted SSL/TLS connection to the Usenet server."
+msgstr ""
+
+msgctxt "#30016"
+msgid "Username"
+msgstr ""
+
+msgctxt "#30017"
+msgid "Your Usenet account username."
+msgstr ""
+
+msgctxt "#30018"
+msgid "Password"
+msgstr ""
+
+msgctxt "#30019"
+msgid "Your Usenet account password."
+msgstr ""
+
+msgctxt "#30020"
+msgid "Max Connections"
+msgstr ""
+
+msgctxt "#30021"
+msgid "Maximum parallel NNTP connections used for streaming and prefetching."
+msgstr ""
+
+msgctxt "#30030"
+msgid "Backup Server (Fill)"
+msgstr ""
+
+msgctxt "#30031"
+msgid "Optional secondary/block Usenet server for missing articles."
+msgstr ""
+
+msgctxt "#30032"
+msgid "Optional Backup / Block Server"
+msgstr ""
+
+msgctxt "#30033"
+msgid "Enable Backup Server"
+msgstr ""
+
+msgctxt "#30034"
+msgid "Fallback to this server automatically if an article is missing (430) on the primary server."
+msgstr ""
+
+msgctxt "#30035"
+msgid "Backup Host"
+msgstr ""
+
+msgctxt "#30036"
+msgid "Hostname of your backup or block Usenet provider."
+msgstr ""
+
+msgctxt "#30037"
+msgid "Backup Port"
+msgstr ""
+
+msgctxt "#30038"
+msgid "Port for the backup Usenet server (usually 563 for SSL)."
+msgstr ""
+
+msgctxt "#30039"
+msgid "Backup Username"
+msgstr ""
+
+msgctxt "#30040"
+msgid "Backup Password"
+msgstr ""
+
+msgctxt "#30041"
+msgid "Backup Max Connections"
+msgstr ""
+
+msgctxt "#30050"
+msgid "Streaming & Proxy"
+msgstr ""
+
+msgctxt "#30051"
+msgid "Local HTTP streaming proxy, buffering, resume, and playlist options."
+msgstr ""
+
+msgctxt "#30052"
+msgid "Local HTTP Proxy & Playback"
+msgstr ""
+
+msgctxt "#30053"
+msgid "Local Proxy Port"
+msgstr ""
+
+msgctxt "#30054"
+msgid "Localhost port for the built-in HTTP streaming proxy (default: 47325)."
+msgstr ""
+
+msgctxt "#30055"
+msgid "Prefetch Ahead Segments"
+msgstr ""
+
+msgctxt "#30056"
+msgid "Number of upcoming Usenet segments to fetch in parallel ahead of playback."
+msgstr ""
+
+msgctxt "#30057"
+msgid "In-Memory Segment Cache"
+msgstr ""
+
+msgctxt "#30058"
+msgid "Number of decoded segments kept in RAM for smooth playback and seeking."
+msgstr ""
+
+msgctxt "#30059"
+msgid "NNTP Socket Timeout (Seconds)"
+msgstr ""
+
+msgctxt "#30060"
+msgid "Timeout in seconds when connecting or reading from the Usenet server."
+msgstr ""
+
+msgctxt "#30061"
+msgid "Auto-play Largest Video File in NZB"
+msgstr ""
+
+msgctxt "#30062"
+msgid "Automatically play the largest video file inside an NZB without prompting."
+msgstr ""
+
+msgctxt "#30063"
+msgid "Auto-Queue Next Episodes in Folder"
+msgstr ""
+
+msgctxt "#30064"
+msgid "Automatically queue subsequent episode .nzb files in the same folder to the Kodi playlist."
+msgstr ""
+
+msgctxt "#30065"
+msgid "Save Resume Points & Watched Status"
+msgstr ""
+
+msgctxt "#30066"
+msgid "Remember playback position and watched status for NZB files in a local database."
+msgstr ""
+
+msgctxt "#30070"
+msgid "Folders & History"
+msgstr ""
+
+msgctxt "#30071"
+msgid "Default NZB directory and recent playback history settings."
+msgstr ""
+
+msgctxt "#30072"
+msgid "Quick Access"
+msgstr ""
+
+msgctxt "#30073"
+msgid "Default NZB Folder (Local / USB / SMB)"
+msgstr ""
+
+msgctxt "#30074"
+msgid "Choose a default folder containing your .nzb files for quick browsing."
+msgstr ""
+
+msgctxt "#30075"
+msgid "Select Default NZB Folder"
+msgstr ""
+
+msgctxt "#30076"
+msgid "Recent NZBs History Limit"
+msgstr ""
+
+msgctxt "#30077"
+msgid "Maximum number of recently played NZB files to remember."
+msgstr ""
+
+msgctxt "#30080"
+msgid "Metadata (TMDB / TVDB)"
+msgstr ""
+
+msgctxt "#30081"
+msgid "Fetch posters, fanart, and TMDB/TVDB/IMDb IDs for played files."
+msgstr ""
+
+msgctxt "#30082"
+msgid "TMDB & TVDB Lookup"
+msgstr ""
+
+msgctxt "#30083"
+msgid "Enable Metadata & Poster Matching"
+msgstr ""
+
+msgctxt "#30084"
+msgid "Automatically match filenames against TMDB/TVDB to display posters and pass IDs to Kodi."
+msgstr ""
+
+msgctxt "#30085"
+msgid "TMDB API Key (v3)"
+msgstr ""
+
+msgctxt "#30086"
+msgid "Enter your free TMDB v3 API key for movies & TV shows."
+msgstr ""
+
+msgctxt "#30087"
+msgid "Metadata Language"
+msgstr ""
+
+msgctxt "#30088"
+msgid "Preferred language for titles, plots, and posters."
+msgstr ""
+
+msgctxt "#30089"
+msgid "Arabic (ar-SA)"
+msgstr ""
+
+msgctxt "#30090"
+msgid "English (en-US)"
+msgstr ""
+
+msgctxt "#30091"
+msgid "Show Posters Inside Folders"
+msgstr ""
+
+msgctxt "#30092"
+msgid "Display cached and matched TMDB/TVDB posters when browsing NZB folders."
+msgstr ""
+
+msgctxt "#30093"
+msgid "TheTVDB API Key (v4)"
+msgstr ""
+
+msgctxt "#30094"
+msgid "Enter your TheTVDB v4 API key for direct TV series matching and posters (especially Arabic shows)."
+msgstr ""
+
+msgctxt "#30100"
+msgid "Sync & Scrobble"
+msgstr ""
+
+msgctxt "#30101"
+msgid "Two-way watched & resume sync with Trakt, MDBList, or WeTrakr."
+msgstr ""
+
+msgctxt "#30102"
+msgid "Active Sync Service"
+msgstr ""
+
+msgctxt "#30103"
+msgid "Sync Provider"
+msgstr ""
+
+msgctxt "#30104"
+msgid "Choose which tracking service to sync watched status and resume points with."
+msgstr ""
+
+msgctxt "#30105"
+msgid "Disabled (Local Only)"
+msgstr ""
+
+msgctxt "#30106"
+msgid "Trakt.tv"
+msgstr ""
+
+msgctxt "#30107"
+msgid "MDBList"
+msgstr ""
+
+msgctxt "#30108"
+msgid "WeTrakr"
+msgstr ""
+
+msgctxt "#30109"
+msgid "Mark Watched Threshold (%)"
+msgstr ""
+
+msgctxt "#30110"
+msgid "Playback percentage at which an item is marked as watched on the sync service."
+msgstr ""
+
+msgctxt "#30111"
+msgid "Trakt.tv Account"
+msgstr ""
+
+msgctxt "#30112"
+msgid "Trakt Client ID"
+msgstr ""
+
+msgctxt "#30113"
+msgid "Your Trakt API App Client ID (from trakt.tv/oauth/applications)."
+msgstr ""
+
+msgctxt "#30114"
+msgid "Trakt Client Secret (Optional - leave empty for PKCE)"
+msgstr ""
+
+msgctxt "#30115"
+msgid "Your Trakt API App Client Secret."
+msgstr ""
+
+msgctxt "#30116"
+msgid "Trakt Access Token (Auto-filled via QR)"
+msgstr ""
+
+msgctxt "#30117"
+msgid "Automatically populated when you authorize via QR Code from the main menu."
+msgstr ""
+
+msgctxt "#30118"
+msgid "Trakt Refresh Token"
+msgstr ""
+
+msgctxt "#30120"
+msgid "MDBList Account"
+msgstr ""
+
+msgctxt "#30121"
+msgid "MDBList API Key / OAuth Token"
+msgstr ""
+
+msgctxt "#30122"
+msgid "Auto-filled via QR Code authorization or paste your MDBList API key."
+msgstr ""
+
+msgctxt "#30123"
+msgid "MDBList Client ID (for QR OAuth)"
+msgstr ""
+
+msgctxt "#30124"
+msgid "Optional OAuth Client ID for MDBList device QR login."
+msgstr ""
+
+msgctxt "#30125"
+msgid "WeTrakr Account"
+msgstr ""
+
+msgctxt "#30126"
+msgid "WeTrakr API Base URL"
+msgstr ""
+
+msgctxt "#30127"
+msgid "WeTrakr API endpoint (default: https://api.wetrakr.com)."
+msgstr ""
+
+msgctxt "#30128"
+msgid "WeTrakr Access Token (Auto-filled via QR)"
+msgstr ""
+
+msgctxt "#30129"
+msgid "Auto-filled via QR Code authorization or paste your WeTrakr token."
+msgstr ""
+
+msgctxt "#30130"
+msgid "WeTrakr Client ID (for QR OAuth)"
+msgstr ""
+
+msgctxt "#30131"
+msgid "Optional OAuth Client ID for WeTrakr device QR login."
+msgstr ""

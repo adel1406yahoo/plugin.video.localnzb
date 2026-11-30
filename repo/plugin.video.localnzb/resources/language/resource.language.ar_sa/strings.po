@@ -1,0 +1,400 @@
+# Kodi Media Center language file
+# Addon Name: Local NZB Streaming
+# Addon id: plugin.video.localnzb
+# Addon Provider: Adel
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar_SA\n"
+
+msgctxt "#30001"
+msgid "Usenet Server (Primary)"
+msgstr "سيرفر اليوزنت (الأساسي)"
+
+msgctxt "#30002"
+msgid "Configure your main Usenet NNTP server credentials."
+msgstr "إعداد بيانات سيرفر اليوزنت الأساسي."
+
+msgctxt "#30003"
+msgid "Primary NNTP Server"
+msgstr "السيرفر الأساسي NNTP"
+
+msgctxt "#30010"
+msgid "Host (e.g. news.newshosting.com)"
+msgstr "عنوان السيرفر (Host)"
+
+msgctxt "#30011"
+msgid "Hostname or IP address of your primary Usenet provider."
+msgstr "عنوان السيرفر أو الـ IP الخاص بمزود اليوزنت الأساسي."
+
+msgctxt "#30012"
+msgid "Port (563 SSL / 119 Plain)"
+msgstr "المنفذ (563 SSL / 119 عادي)"
+
+msgctxt "#30013"
+msgid "Standard NNTP ports are 563 (SSL/TLS) or 119 (unencrypted)."
+msgstr "المنافذ القياسية هي 563 للاتصال المشفر SSL أو 119 للاتصال العادي."
+
+msgctxt "#30014"
+msgid "Use SSL / TLS"
+msgstr "تفعيل التشفير SSL / TLS"
+
+msgctxt "#30015"
+msgid "Enable encrypted SSL/TLS connection to the Usenet server."
+msgstr "تفعيل الاتصال المشفر الآمن بسيرفر اليوزنت."
+
+msgctxt "#30016"
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgctxt "#30017"
+msgid "Your Usenet account username."
+msgstr "اسم المستخدم الخاص بحساب اليوزنت."
+
+msgctxt "#30018"
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgctxt "#30019"
+msgid "Your Usenet account password."
+msgstr "كلمة المرور الخاصة بحساب اليوزنت."
+
+msgctxt "#30020"
+msgid "Max Connections"
+msgstr "أقصى عدد للاتصالات"
+
+msgctxt "#30021"
+msgid "Maximum parallel NNTP connections used for streaming and prefetching."
+msgstr "عدد الاتصالات المتوازية المستخدمة للبث والجلب المسبق."
+
+msgctxt "#30030"
+msgid "Backup Server (Fill)"
+msgstr "السيرفر الاحتياطي (Backup)"
+
+msgctxt "#30031"
+msgid "Optional secondary/block Usenet server for missing articles."
+msgstr "سيرفر احتياطي اختياري لتعويض القطع المفقودة."
+
+msgctxt "#30032"
+msgid "Optional Backup / Block Server"
+msgstr "إعدادات السيرفر الاحتياطي"
+
+msgctxt "#30033"
+msgid "Enable Backup Server"
+msgstr "تفعيل السيرفر الاحتياطي"
+
+msgctxt "#30034"
+msgid "Fallback to this server automatically if an article is missing (430) on the primary server."
+msgstr "التحويل التلقائي لهذا السيرفر في حال كانت القطعة مفقودة (430) على السيرفر الأساسي."
+
+msgctxt "#30035"
+msgid "Backup Host"
+msgstr "عنوان السيرفر الاحتياطي"
+
+msgctxt "#30036"
+msgid "Hostname of your backup or block Usenet provider."
+msgstr "عنوان السيرفر الاحتياطي أو سيرفر البلوك."
+
+msgctxt "#30037"
+msgid "Backup Port"
+msgstr "منفذ السيرفر الاحتياطي"
+
+msgctxt "#30038"
+msgid "Port for the backup Usenet server (usually 563 for SSL)."
+msgstr "منفذ السيرفر الاحتياطي (غالباً 563 لـ SSL)."
+
+msgctxt "#30039"
+msgid "Backup Username"
+msgstr "اسم المستخدم (الاحتياطي)"
+
+msgctxt "#30040"
+msgid "Backup Password"
+msgstr "كلمة المرور (الاحتياطي)"
+
+msgctxt "#30041"
+msgid "Backup Max Connections"
+msgstr "أقصى عدد اتصالات (الاحتياطي)"
+
+msgctxt "#30050"
+msgid "Streaming & Proxy"
+msgstr "البث والبروكسي"
+
+msgctxt "#30051"
+msgid "Local HTTP streaming proxy, buffering, resume, and playlist options."
+msgstr "إعدادات بروكسي البث المحلي والتخزين المؤقت والاستكمال والتشغيل التلقائي."
+
+msgctxt "#30052"
+msgid "Local HTTP Proxy & Playback"
+msgstr "البروكسي المحلي والتشغيل"
+
+msgctxt "#30053"
+msgid "Local Proxy Port"
+msgstr "منفذ البروكسي المحلي"
+
+msgctxt "#30054"
+msgid "Localhost port for the built-in HTTP streaming proxy (default: 47325)."
+msgstr "المنفذ المحلي لخدمة البث المدمجة (الافتراضي: 47325)."
+
+msgctxt "#30055"
+msgid "Prefetch Ahead Segments"
+msgstr "عدد القطع المجلوبة مسبقاً (Prefetch)"
+
+msgctxt "#30056"
+msgid "Number of upcoming Usenet segments to fetch in parallel ahead of playback."
+msgstr "عدد القطع التالية التي يتم جلبها مسبقاً لضمان سلاسة التشغيل."
+
+msgctxt "#30057"
+msgid "In-Memory Segment Cache"
+msgstr "حجم الكاش في الذاكرة (عدد القطع)"
+
+msgctxt "#30058"
+msgid "Number of decoded segments kept in RAM for smooth playback and seeking."
+msgstr "عدد القطع المحفوظة في الذاكرة العشوائية لتسريع التقديم والتأخير."
+
+msgctxt "#30059"
+msgid "NNTP Socket Timeout (Seconds)"
+msgstr "مهلة الاتصال بالثواني (Timeout)"
+
+msgctxt "#30060"
+msgid "Timeout in seconds when connecting or reading from the Usenet server."
+msgstr "الوقت الأقصى للانتظار عند الاتصال أو القراءة من سيرفر اليوزنت."
+
+msgctxt "#30061"
+msgid "Auto-play Largest Video File in NZB"
+msgstr "تشغيل أكبر ملف فيديو تلقائياً"
+
+msgctxt "#30062"
+msgid "Automatically play the largest video file inside an NZB without prompting."
+msgstr "تشغيل أكبر ملف فيديو داخل الـ NZB مباشرة بدون إظهار قائمة اختيار."
+
+msgctxt "#30063"
+msgid "Auto-Queue Next Episodes in Folder"
+msgstr "تشغيل الحلقات التالية تلقائياً"
+
+msgctxt "#30064"
+msgid "Automatically queue subsequent episode .nzb files in the same folder to the Kodi playlist."
+msgstr "إضافة الحلقات التالية الموجودة في نفس المجلد تلقائياً لقائمة التشغيل."
+
+msgctxt "#30065"
+msgid "Save Resume Points & Watched Status"
+msgstr "حفظ نقطة الاستكمال وعلامة المشاهدة"
+
+msgctxt "#30066"
+msgid "Remember playback position and watched status for NZB files in a local database."
+msgstr "حفظ وقت التوقف وحالة المشاهدة تلقائياً لكل ملف NZB في قاعدة بيانات محلية."
+
+msgctxt "#30070"
+msgid "Folders & History"
+msgstr "المجلدات والسجل"
+
+msgctxt "#30071"
+msgid "Default NZB directory and recent playback history settings."
+msgstr "تحديد المجلد الافتراضي وإعدادات سجل التشغيل الأخير."
+
+msgctxt "#30072"
+msgid "Quick Access"
+msgstr "الوصول السريع"
+
+msgctxt "#30073"
+msgid "Default NZB Folder (Local / USB / SMB)"
+msgstr "مجلد NZB الافتراضي (محلي / USB / شبكة)"
+
+msgctxt "#30074"
+msgid "Choose a default folder containing your .nzb files for quick browsing."
+msgstr "اختر مجلداً افتراضياً يحتوي على ملفات NZB للوصول السريع."
+
+msgctxt "#30075"
+msgid "Select Default NZB Folder"
+msgstr "اختر مجلد NZB الافتراضي"
+
+msgctxt "#30076"
+msgid "Recent NZBs History Limit"
+msgstr "عدد الملفات في سجل التشغيل الأخير"
+
+msgctxt "#30077"
+msgid "Maximum number of recently played NZB files to remember."
+msgstr "الحد الأقصى لعدد ملفات NZB المحفوظة في قائمة Recent."
+
+msgctxt "#30080"
+msgid "Metadata (TMDB / TVDB)"
+msgstr "البيانات والبوسترات (TMDB / TVDB)"
+
+msgctxt "#30081"
+msgid "Fetch posters, fanart, and TMDB/TVDB/IMDb IDs for played files."
+msgstr "جلب صور البوستر والخلفيات ومعرفات TMDB و TVDB و IMDb للملفات المشغلة."
+
+msgctxt "#30082"
+msgid "TMDB & TVDB Lookup"
+msgstr "الربط مع TMDB و TVDB"
+
+msgctxt "#30083"
+msgid "Enable Metadata & Poster Matching"
+msgstr "تفعيل جلب البوسترات والبيانات"
+
+msgctxt "#30084"
+msgid "Automatically match filenames against TMDB/TVDB to display posters and pass IDs to Kodi."
+msgstr "مطابقة أسماء الملفات تلقائياً مع TMDB و TVDB لإظهار البوسترات وتمرير المعرفات لكودي."
+
+msgctxt "#30085"
+msgid "TMDB API Key (v3)"
+msgstr "مفتاح TMDB API (v3)"
+
+msgctxt "#30086"
+msgid "Enter your free TMDB v3 API key for movies & TV shows."
+msgstr "أدخل مفتاح TMDB المجاني للأفلام والمسلسلات."
+
+msgctxt "#30087"
+msgid "Metadata Language"
+msgstr "لغة البيانات والوصف"
+
+msgctxt "#30088"
+msgid "Preferred language for titles, plots, and posters."
+msgstr "اللغة المفضلة لعرض العناوين والوصف."
+
+msgctxt "#30089"
+msgid "Arabic (ar-SA)"
+msgstr "العربية (ar-SA)"
+
+msgctxt "#30090"
+msgid "English (en-US)"
+msgstr "الإنجليزية (en-US)"
+
+msgctxt "#30091"
+msgid "Show Posters Inside Folders"
+msgstr "إظهار البوسترات داخل المجلدات"
+
+msgctxt "#30092"
+msgid "Display cached and matched TMDB/TVDB posters when browsing NZB folders."
+msgstr "عرض بوسترات الأعمال تلقائياً عند تصفح المجلدات المفضلة والمجلد الافتراضي."
+
+msgctxt "#30093"
+msgid "TheTVDB API Key (v4)"
+msgstr "مفتاح TheTVDB API (v4)"
+
+msgctxt "#30094"
+msgid "Enter your TheTVDB v4 API key for direct TV series matching and posters (especially Arabic shows)."
+msgstr "أدخل مفتاح TheTVDB v4 للبحث المباشر وجلب البوسترات للمسلسلات العربية والعالمية."
+
+msgctxt "#30100"
+msgid "Sync & Scrobble"
+msgstr "المزامنة (Trakt / MDBList / WeTrakr)"
+
+msgctxt "#30101"
+msgid "Two-way watched & resume sync with Trakt, MDBList, or WeTrakr."
+msgstr "مزامنة المشاهدة ونقاط التوقف من الطرفين مع الخدمة التي تختارها."
+
+msgctxt "#30102"
+msgid "Active Sync Service"
+msgstr "خدمة المزامنة النشطة"
+
+msgctxt "#30103"
+msgid "Sync Provider"
+msgstr "مزود المزامنة"
+
+msgctxt "#30104"
+msgid "Choose which tracking service to sync watched status and resume points with."
+msgstr "اختر خدمة واحدة لمزامنة المشاهدة والاستكمال معها."
+
+msgctxt "#30105"
+msgid "Disabled (Local Only)"
+msgstr "معطّل (حفظ محلي فقط)"
+
+msgctxt "#30106"
+msgid "Trakt.tv"
+msgstr "Trakt.tv"
+
+msgctxt "#30107"
+msgid "MDBList"
+msgstr "MDBList"
+
+msgctxt "#30108"
+msgid "WeTrakr"
+msgstr "WeTrakr"
+
+msgctxt "#30109"
+msgid "Mark Watched Threshold (%)"
+msgstr "نسبة احتساب العمل كمشاهد (%)"
+
+msgctxt "#30110"
+msgid "Playback percentage at which an item is marked as watched on the sync service."
+msgstr "النسبة المئوية التي يُعلّم عندها الفيلم أو الحلقة كمشاهد في الخدمة."
+
+msgctxt "#30111"
+msgid "Trakt.tv Account"
+msgstr "حساب Trakt.tv"
+
+msgctxt "#30112"
+msgid "Trakt Client ID"
+msgstr "معرف التطبيق (Trakt Client ID)"
+
+msgctxt "#30113"
+msgid "Your Trakt API App Client ID (from trakt.tv/oauth/applications)."
+msgstr "معرف التطبيق من صفحة تطبيقات Trakt."
+
+msgctxt "#30114"
+msgid "Trakt Client Secret"
+msgstr "الرمز السري (اختياري - اتركه فارغاً لتطبيقات PKCE)"
+
+msgctxt "#30115"
+msgid "Your Trakt API App Client Secret."
+msgstr "الرمز السري لتطبيق Trakt."
+
+msgctxt "#30116"
+msgid "Trakt Access Token (Auto-filled via QR)"
+msgstr "توكن الدخول (يُملأ تلقائياً عبر QR)"
+
+msgctxt "#30117"
+msgid "Automatically populated when you authorize via QR Code from the main menu."
+msgstr "يتم تعبئته تلقائياً عند التفعيل بـ QR Code من القائمة الرئيسية."
+
+msgctxt "#30118"
+msgid "Trakt Refresh Token"
+msgstr "توكن التحديث (Refresh Token)"
+
+msgctxt "#30120"
+msgid "MDBList Account"
+msgstr "حساب MDBList"
+
+msgctxt "#30121"
+msgid "MDBList API Key / OAuth Token"
+msgstr "مفتاح / توكن MDBList"
+
+msgctxt "#30122"
+msgid "Auto-filled via QR Code authorization or paste your MDBList API key."
+msgstr "يُملأ تلقائياً عبر تفعيل QR Code أو ألصق مفتاح MDBList يدوياً."
+
+msgctxt "#30123"
+msgid "MDBList Client ID (for QR OAuth)"
+msgstr "معرف تطبيق MDBList (لتفعيل QR)"
+
+msgctxt "#30124"
+msgid "Optional OAuth Client ID for MDBList device QR login."
+msgstr "معرف التطبيق لتفعيل MDBList عبر QR Code."
+
+msgctxt "#30125"
+msgid "WeTrakr Account"
+msgstr "حساب WeTrakr"
+
+msgctxt "#30126"
+msgid "WeTrakr API Base URL"
+msgstr "رابط سيرفر WeTrakr API"
+
+msgctxt "#30127"
+msgid "WeTrakr API endpoint (default: https://api.wetrakr.com)."
+msgstr "الرابط الأساسي لواجهة WeTrakr."
+
+msgctxt "#30128"
+msgid "WeTrakr Access Token (Auto-filled via QR)"
+msgstr "توكن WeTrakr (يُملأ تلقائياً عبر QR)"
+
+msgctxt "#30129"
+msgid "Auto-filled via QR Code authorization or paste your WeTrakr token."
+msgstr "يُملأ تلقائياً عبر تفعيل QR Code أو ألصق التوكن يدوياً."
+
+msgctxt "#30130"
+msgid "WeTrakr Client ID (for QR OAuth)"
+msgstr "معرف تطبيق WeTrakr (لتفعيل QR)"
+
+msgctxt "#30131"
+msgid "Optional OAuth Client ID for WeTrakr device QR login."
+msgstr "معرف التطبيق لتفعيل WeTrakr عبر QR Code."

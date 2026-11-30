@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+    <section id="plugin.video.localnzb">
+        <category id="usenet_primary" label="30001" help="30002">
+            <group id="1" label="30003">
+                <setting id="nntp_host" type="string" label="30010" help="30011">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30010</heading></control>
+                </setting>
+                <setting id="nntp_port" type="integer" label="30012" help="30013">
+                    <level>0</level>
+                    <default>563</default>
+                    <constraints><minimum>1</minimum><maximum>65535</maximum></constraints>
+                    <control type="edit" format="integer"><heading>30012</heading></control>
+                </setting>
+                <setting id="nntp_ssl" type="boolean" label="30014" help="30015">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="nntp_user" type="string" label="30016" help="30017">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30016</heading></control>
+                </setting>
+                <setting id="nntp_pass" type="string" label="30018" help="30019">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30018</heading><hidden>true</hidden></control>
+                </setting>
+                <setting id="nntp_connections" type="integer" label="30020" help="30021">
+                    <level>0</level>
+                    <default>8</default>
+                    <constraints><minimum>1</minimum><step>1</step><maximum>30</maximum></constraints>
+                    <control type="slider" format="integer"><popup>false</popup></control>
+                </setting>
+            </group>
+        </category>
+
+        <category id="usenet_backup" label="30030" help="30031">
+            <group id="1" label="30032">
+                <setting id="backup_enabled" type="boolean" label="30033" help="30034">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="backup_host" type="string" label="30035" help="30036">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="backup_enabled">true</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30035</heading></control>
+                </setting>
+                <setting id="backup_port" type="integer" label="30037" help="30038">
+                    <level>0</level>
+                    <default>563</default>
+                    <constraints><minimum>1</minimum><maximum>65535</maximum></constraints>
+                    <dependencies><dependency type="enable" setting="backup_enabled">true</dependency></dependencies>
+                    <control type="edit" format="integer"><heading>30037</heading></control>
+                </setting>
+                <setting id="backup_ssl" type="boolean" label="30014" help="30015">
+                    <level>0</level>
+                    <default>true</default>
+                    <dependencies><dependency type="enable" setting="backup_enabled">true</dependency></dependencies>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="backup_user" type="string" label="30039" help="30017">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="backup_enabled">true</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30039</heading></control>
+                </setting>
+                <setting id="backup_pass" type="string" label="30040" help="30019">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="backup_enabled">true</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30040</heading><hidden>true</hidden></control>
+                </setting>
+                <setting id="backup_connections" type="integer" label="30041" help="30021">
+                    <level>0</level>
+                    <default>4</default>
+                    <constraints><minimum>1</minimum><step>1</step><maximum>20</maximum></constraints>
+                    <dependencies><dependency type="enable" setting="backup_enabled">true</dependency></dependencies>
+                    <control type="slider" format="integer"><popup>false</popup></control>
+                </setting>
+            </group>
+        </category>
+
+        <category id="streaming" label="30050" help="30051">
+            <group id="1" label="30052">
+                <setting id="proxy_port" type="integer" label="30053" help="30054">
+                    <level>0</level>
+                    <default>47325</default>
+                    <constraints><minimum>1024</minimum><maximum>65535</maximum></constraints>
+                    <control type="edit" format="integer"><heading>30053</heading></control>
+                </setting>
+                <setting id="prefetch_segments" type="integer" label="30055" help="30056">
+                    <level>0</level>
+                    <default>4</default>
+                    <constraints><minimum>1</minimum><step>1</step><maximum>16</maximum></constraints>
+                    <control type="slider" format="integer"><popup>false</popup></control>
+                </setting>
+                <setting id="cache_segments" type="integer" label="30057" help="30058">
+                    <level>0</level>
+                    <default>12</default>
+                    <constraints><minimum>4</minimum><step>2</step><maximum>32</maximum></constraints>
+                    <control type="slider" format="integer"><popup>false</popup></control>
+                </setting>
+                <setting id="socket_timeout" type="integer" label="30059" help="30060">
+                    <level>0</level>
+                    <default>15</default>
+                    <constraints><minimum>5</minimum><step>5</step><maximum>60</maximum></constraints>
+                    <control type="slider" format="integer"><popup>false</popup></control>
+                </setting>
+                <setting id="auto_select_largest" type="boolean" label="30061" help="30062">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="auto_queue_next" type="boolean" label="30063" help="30064">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="save_resume" type="boolean" label="30065" help="30066">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+        </category>
+
+        <category id="metadata" label="30080" help="30081">
+            <group id="1" label="30082">
+                <setting id="meta_enabled" type="boolean" label="30083" help="30084">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="tmdb_api_key" type="string" label="30085" help="30086">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="meta_enabled">true</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30085</heading></control>
+                </setting>
+                <setting id="tvdb_api_key" type="string" label="30093" help="30094">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="meta_enabled">true</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30093</heading></control>
+                </setting>
+                <setting id="meta_language" type="string" label="30087" help="30088">
+                    <level>0</level>
+                    <default>ar-SA</default>
+                    <constraints>
+                        <options>
+                            <option label="30089">ar-SA</option>
+                            <option label="30090">en-US</option>
+                        </options>
+                    </constraints>
+                    <dependencies><dependency type="enable" setting="meta_enabled">true</dependency></dependencies>
+                    <control type="list" format="string"/>
+                </setting>
+                <setting id="folder_posters" type="boolean" label="30091" help="30092">
+                    <level>0</level>
+                    <default>true</default>
+                    <dependencies><dependency type="enable" setting="meta_enabled">true</dependency></dependencies>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+        </category>
+
+        <category id="sync" label="30100" help="30101">
+            <group id="1" label="30102">
+                <setting id="sync_provider" type="string" label="30103" help="30104">
+                    <level>0</level>
+                    <default>none</default>
+                    <constraints>
+                        <options>
+                            <option label="30105">none</option>
+                            <option label="30106">trakt</option>
+                            <option label="30107">mdblist</option>
+                            <option label="30108">wetrakr</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string"/>
+                </setting>
+                <setting id="sync_threshold" type="integer" label="30109" help="30110">
+                    <level>0</level>
+                    <default>80</default>
+                    <constraints><minimum>70</minimum><step>5</step><maximum>95</maximum></constraints>
+                    <control type="slider" format="integer"><popup>false</popup></control>
+                </setting>
+            </group>
+            <group id="2" label="30111">
+                <setting id="trakt_client_id" type="string" label="30112" help="30113">
+                    <level>0</level>
+                    <default>TJTuNQyujiSU37kRD573DANzoxrVqp5Hb65PfP0Gwuo</default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">trakt</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30112</heading></control>
+                </setting>
+                <setting id="trakt_client_secret" type="string" label="30114" help="30115">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">trakt</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30114</heading><hidden>true</hidden></control>
+                </setting>
+                <setting id="trakt_access_token" type="string" label="30116" help="30117">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">trakt</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30116</heading><hidden>true</hidden></control>
+                </setting>
+                <setting id="trakt_refresh_token" type="string" label="30118" help="30117">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">trakt</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30118</heading><hidden>true</hidden></control>
+                </setting>
+            </group>
+            <group id="3" label="30120">
+                <setting id="mdblist_client_id" type="string" label="30123" help="30124">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">mdblist</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30123</heading></control>
+                </setting>
+                <setting id="mdblist_api_key" type="string" label="30121" help="30122">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">mdblist</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30121</heading><hidden>true</hidden></control>
+                </setting>
+            </group>
+            <group id="4" label="30125">
+                <setting id="wetrakr_api_url" type="string" label="30126" help="30127">
+                    <level>0</level>
+                    <default>https://api.wetrakr.com</default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">wetrakr</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30126</heading></control>
+                </setting>
+                <setting id="wetrakr_client_id" type="string" label="30130" help="30131">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">wetrakr</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30130</heading></control>
+                </setting>
+                <setting id="wetrakr_api_key" type="string" label="30128" help="30129">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">wetrakr</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30128</heading><hidden>true</hidden></control>
+                </setting>
+            </group>
+        </category>
+
+        <category id="folders" label="30070" help="30071">
+            <group id="1" label="30072">
+                <setting id="default_folder" type="path" label="30073" help="30074">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="button" format="path"><heading>30075</heading></control>
+                </setting>
+                <setting id="recent_limit" type="integer" label="30076" help="30077">
+                    <level>0</level>
+                    <default>20</default>
+                    <constraints><minimum>5</minimum><step>5</step><maximum>50</maximum></constraints>
+                    <control type="slider" format="integer"><popup>false</popup></control>
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>
