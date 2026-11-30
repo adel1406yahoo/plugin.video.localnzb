@@ -1,26 +1,37 @@
-# Adel Kodi Repository — Local NZB Streaming
+<div dir="rtl">
 
-المستودع الرسمي لإضافة **Local NZB Streaming** لتشغيل وبث ملفات `.nzb` مباشرة في كودي عبر اليوزنت.
+# مستودع عادل الرسمي — Local NZB Streaming
+
+إضافة لكودي تتيح لك تصفح وتشغيل ملفات `.nzb` مباشرة من الذاكرة الداخلية أو أقراص USB أو الشبكة المحلية (SMB/NFS) عبر اليوزنت بدون انتظار التحميل الكامل.
+
+## أبرز المميزات
+* **بث مباشر وسريع:** بروكسي محلي مدمج يدعم التقديم والتأخير السريع (Seeking) والتخزين المؤقت.
+* **بوسترات وبيانات الأعمال:** جلب تلقائي للبوسترات ومعرفات **TMDB / TheTVDB / IMDb** مع خيار الربط اليدوي (`Fix Match`).
+* **مزامنة ثنائية الاتجاه:** دعم المزامنة مع **Trakt.tv** (عبر QR Code) و **MDBList** و **WeTrakr**، مع حفظ نقطة الاستكمال وعلامة المشاهدة.
+* **إعداد ورفع عبر الجوال والكمبيوتر:** صفحة ويب محلية بـ **QR Code** لإدخال الإعدادات أو رفع وتشغيل أي ملف `.nzb` فوراً على كودي.
+* **تجربة مشاهدة متكاملة:** مجلدات مفضلة متعددة، وسجل تشغيل أخير، وتشغيل تلقائي للحلقات التالية.
+
+---
 
 ## طريقة التثبيت في كودي (Installation)
 
-### الطريقة الأولى: عبر مدير الملفات (Kodi File Manager)
-1. افتح كودي ← **Settings (الإعدادات)** ← **File manager (مدير الملفات)** ← **Add source (إضافة مصدر)**.
-2. أدخل الرابط التالي:
-   ```
-   https://adel1406yahoo.github.io/plugin.video.localnzb/
-   ```
-3. سمِّ المصدر `Adel Repo` واضغط **OK**.
-4. ارجع إلى **Add-ons (الإضافات)** ← **Install from zip file** ← اختر `Adel Repo` ← ثبّت `repository.adel-1.0.0.zip`.
-5. اختر **Install from repository** ← **Adel Repository** ← **Video add-ons** ← **Local NZB Streaming**.
+### الطريقة الأولى: عبر مدير الملفات (الأسهل)
+1. افتح كودي ثم انتقل إلى **Settings (الإعدادات)** ← **File manager (مدير الملفات)** ← **Add source (إضافة مصدر)**.
+2. أضف الرابط التالي:
 
-### الطريقة الثانية: التحميل المباشر
-حمّل ملف `repository.adel-1.0.0.zip` من الصفحة الرئيسية للمستودع وثبّته عبر **Install from zip file** ثم ثبّت الإضافة من **Adel Repository**.
+</div>
 
-## تحديث الإضافة مستقبلاً (For Maintainer)
-1. عدّل ملفات الإضافة داخل `repo/plugin.video.localnzb/` وارفع رقم الإصدار في `addon.xml`.
-2. شغّل السكربت:
-   ```bash
-   python generate_repo.py
-   ```
-3. ارفع التغييرات إلى GitHub (`git add . && git commit -m "Release vX.Y.Z" && git push`).
+<div dir="ltr">
+
+```text
+[https://adel1406yahoo.github.io/plugin.video.localnzb/](https://adel1406yahoo.github.io/plugin.video.localnzb/)
+
+سمِّ المصدر Adel Repo واضغط OK.
+
+    ارجع إلى Add-ons (الإضافات) ← Install from zip file ← اختر Adel Repo ← ثبّت الملف repository.adel-1.0.0.zip.
+
+    اختر Install from repository ← Adel Repository ← Video add-ons ← Local NZB Streaming.
+
+الطريقة الثانية: التحميل المباشر
+
+حمّل ملف repository.adel-1.0.0.zip مباشرة من قائمة الملفات بالأعلى، ثم ثبّته في كودي عبر Install from zip file، وبعدها ثبّت الإضافة من Adel Repository.
