@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.torbox.browser" name="Torbox Browser" version="2.0.10" provider-name="Adel">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1" />
+    <import addon="script.module.requests" version="2.31.0" optional="true" />
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="main.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Browse and play your Torbox WebDAV library in Kodi.</summary>
+    <summary lang="ar_SA">تصفح وشغّل مكتبة Torbox WebDAV داخل Kodi.</summary>
+    <description lang="en_GB">Torbox WebDAV browser with working in-app sorting, recent playback, and file sizes.</description>
+    <description lang="ar_SA">متصفح Torbox WebDAV مع فرز داخلي فعلي وآخر تشغيل وإظهار الأحجام.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>resources/media/icon.png</icon>
+      <fanart>resources/media/fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: ar_SA\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "عام"
+
+msgctxt "#32002"
+msgid "WebDAV base URL"
+msgstr "رابط WebDAV الأساسي"
+
+msgctxt "#32003"
+msgid "Email / username"
+msgstr "البريد الإلكتروني / اسم المستخدم"
+
+msgctxt "#32004"
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgctxt "#32005"
+msgid "Show all files"
+msgstr "إظهار كل الملفات"
+
+msgctxt "#32006"
+msgid "Show folders first"
+msgstr "إظهار المجلدات أولاً"
+
+msgctxt "#32007"
+msgid "Sort mode"
+msgstr "وضع الفرز"

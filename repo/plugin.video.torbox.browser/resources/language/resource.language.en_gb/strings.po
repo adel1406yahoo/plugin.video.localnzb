@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "General"
+
+msgctxt "#32002"
+msgid "WebDAV base URL"
+msgstr "WebDAV base URL"
+
+msgctxt "#32003"
+msgid "Email / username"
+msgstr "Email / username"
+
+msgctxt "#32004"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "#32005"
+msgid "Show all files"
+msgstr "Show all files"
+
+msgctxt "#32006"
+msgid "Show folders first"
+msgstr "Show folders first"
+
+msgctxt "#32007"
+msgid "Sort mode"
+msgstr "Sort mode"

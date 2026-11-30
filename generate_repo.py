@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Kodi Repository Generator for Adel Repository (repository.adel)
-Run this script after updating any add-on inside ./repo/ (and bumping its version in addon.xml).
+Run this script after adding or updating any add-on inside ./repo/ (and bumping its version in addon.xml).
 """
 
 import hashlib
@@ -23,10 +23,14 @@ EXCLUDE_EXTS = (".pyc", ".pyo", ".DS_Store")
 def get_addon_info(addon_xml_path: str):
     tree = ET.parse(addon_xml_path)
     root = tree.getroot()
-    return root.attrib["id"], root.attrib["version"]
+    assets = []
+    for elem in root.findall(".//assets/*"):
+        if elem.text and elem.text.strip():
+            assets.append(elem.text.strip().replace("\\", "/"))
+    return root.attrib["id"], root.attrib["version"], assets
 
 
-def build_zip(addon_dir: str, addon_id: str, version: str, out_dir: str) -> str:
+def build_zip(addon_dir: str, addon_id: str, version: str, assets: list, out_dir: str) -> str:
     os.makedirs(out_dir, exist_ok=True)
     zip_name = f"{addon_id}-{version}.zip"
     zip_path = os.path.join(out_dir, zip_name)
@@ -41,11 +45,14 @@ def build_zip(addon_dir: str, addon_id: str, version: str, out_dir: str) -> str:
                 rel_p = os.path.relpath(abs_p, REPO_DIR)
                 zf.write(abs_p, rel_p)
 
-    # Copy metadata/artwork beside the zip for Kodi repo previews
-    for asset in ("addon.xml", "icon.png", "fanart.jpg", "changelog.txt"):
-        src = os.path.join(addon_dir, asset)
-        if os.path.exists(src):
-            shutil.copy2(src, os.path.join(out_dir, asset))
+    # Copy metadata & artwork (including nested <assets> paths like resources/media/icon.png)
+    to_copy = set(["addon.xml", "icon.png", "fanart.jpg", "changelog.txt"] + assets)
+    for rel_asset in sorted(to_copy):
+        src = os.path.join(addon_dir, *rel_asset.split("/"))
+        if os.path.isfile(src):
+            dst = os.path.join(out_dir, *rel_asset.split("/"))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
 
     return zip_path
 
@@ -82,15 +89,13 @@ def main():
         if not os.path.isdir(addon_dir) or not os.path.exists(addon_xml_path):
             continue
 
-        addon_id, version = get_addon_info(addon_xml_path)
+        addon_id, version, assets = get_addon_info(addon_xml_path)
         out_dir = os.path.join(ZIPS_DIR, addon_id)
-        zip_path = build_zip(addon_dir, addon_id, version, out_dir)
+        zip_path = build_zip(addon_dir, addon_id, version, assets, out_dir)
         print(f"[OK] Built {os.path.basename(zip_path)}")
 
-        # Copy repository installer zip to root for Kodi File Manager (GitHub Pages)
         if addon_id == REPO_ADDON_ID:
             latest_repo_zip_name = os.path.basename(zip_path)
-            # Clean old root repo zips
             for old in os.listdir(ROOT_DIR):
                 if old.startswith(REPO_ADDON_ID + "-") and old.endswith(".zip"):
                     os.remove(os.path.join(ROOT_DIR, old))
