@@ -24,14 +24,18 @@
 <div dir="ltr">
 
 ```text
-[https://adel1406yahoo.github.io/plugin.video.localnzb/](https://adel1406yahoo.github.io/plugin.video.localnzb/)
+https://adel1406yahoo.github.io/plugin.video.localnzb/
+```
 
-سمِّ المصدر Adel Repo واضغط OK.
+</div>
 
-    ارجع إلى Add-ons (الإضافات) ← Install from zip file ← اختر Adel Repo ← ثبّت الملف repository.adel-1.0.0.zip.
+<div dir="rtl">
 
-    اختر Install from repository ← Adel Repository ← Video add-ons ← Local NZB Streaming.
+3. سمِّ المصدر `Adel Repo` واضغط **OK**.
+4. ارجع إلى **Add-ons (الإضافات)** ← **Install from zip file** ← اختر `Adel Repo` ← ثبّت الملف `repository.adel-1.0.0.zip`.
+5. اختر **Install from repository** ← **Adel Repository** ← **Video add-ons** ← **Local NZB Streaming**.
 
-الطريقة الثانية: التحميل المباشر
+### الطريقة الثانية: التحميل المباشر
+حمّل ملف `repository.adel-1.0.0.zip` مباشرة من قائمة الملفات بالأعلى، ثم ثبّته في كودي عبر **Install from zip file**، وبعدها ثبّت الإضافة من **Adel Repository**.
 
-حمّل ملف repository.adel-1.0.0.zip مباشرة من قائمة الملفات بالأعلى، ثم ثبّته في كودي عبر Install from zip file، وبعدها ثبّت الإضافة من Adel Repository.
+</div>
