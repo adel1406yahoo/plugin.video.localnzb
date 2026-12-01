@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.localnzb" name="Local NZB Streaming" version="1.4.9" provider-name="Adel">
+<addon id="plugin.video.localnzb" name="Local NZB Streaming" version="1.5.0" provider-name="Adel">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
         <import addon="script.module.qrcode" version="6.1.0" optional="true"/>
         <import addon="script.module.pil" version="5.1.0" optional="true"/>
+        <import addon="script.module.pycryptodome" version="3.4.3" optional="true"/>
     </requires>
     <extension point="xbmc.python.pluginsource" library="default.py">
         <provides>video</provides>
@@ -12,8 +13,8 @@
     <extension point="xbmc.addon.metadata">
         <summary lang="en_GB">Stream local, USB, and network NZB files directly from Usenet</summary>
         <summary lang="ar_SA">تشغيل ملفات NZB من الجهاز أو USB أو الشبكة مباشرة عبر اليوزنت</summary>
-        <description lang="en_GB">Browse and stream .nzb files from local storage, USB drives, or network shares (SMB/NFS) directly in Kodi. Features a built-in HTTP NNTP proxy with seeking, two-way Trakt/MDBList/WeTrakr sync &amp; scrobbling, resume/watched tracking, next-episode auto-queue, favorite folders, TMDB &amp; TheTVDB v4 metadata/posters, and QR-code web setup with direct NZB upload.</description>
-        <description lang="ar_SA">إضافة متكاملة لتشغيل وبث ملفات NZB مباشرة من الذاكرة الداخلية أو أقراص USB أو الشبكة (SMB/NFS) عبر بروكسي محلي مدمج يدعم التقديم والتأخير، المزامنة ثنائية الاتجاه مع Trakt و MDBList و WeTrakr، حفظ نقطة الاستكمال والمشاهدة، التشغيل التلقائي للحلقة التالية، المجلدات المفضلة، جلب البوسترات من TMDB و TheTVDB v4، وصفحة ويب عبر QR Code للإعداد ورفع ملفات NZB.</description>
+        <description lang="en_GB">Browse and stream .nzb files from local storage, USB drives, or network shares (SMB/NFS) directly in Kodi. Supports direct video files as well as multi-volume and AES-256 encrypted 7z/RAR (Store) archives and obfuscated releases via a built-in HTTP NNTP proxy with seeking, two-way Trakt/MDBList/WeTrakr sync &amp; scrobbling, resume/watched tracking, next-episode auto-queue, favorite folders, TMDB &amp; TheTVDB v4 metadata/posters, and QR-code web setup with direct NZB upload.</description>
+        <description lang="ar_SA">إضافة متكاملة لتشغيل وبث ملفات NZB مباشرة من الذاكرة الداخلية أو أقراص USB أو الشبكة (SMB/NFS) عبر بروكسي محلي مدمج يدعم ملفات الفيديو المباشرة وأرشيفات 7z و RAR المقسّمة والمشفّرة بـ AES-256 (وضع Store) والملفات ذات الأسماء المشفّرة، مع التقديم والتأخير، المزامنة ثنائية الاتجاه مع Trakt و MDBList و WeTrakr، حفظ نقطة الاستكمال والمشاهدة، التشغيل التلقائي للحلقة التالية، المجلدات المفضلة، جلب البوسترات من TMDB و TheTVDB v4، وصفحة ويب عبر QR Code للإعداد ورفع ملفات NZB.</description>
         <platform>all</platform>
         <license>MIT</license>
         <assets>

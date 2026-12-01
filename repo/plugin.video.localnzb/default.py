@@ -576,19 +576,229 @@ def test_nntp_connection():
     _notify(msg, heading="Usenet Test", icon=icon, ms=5000)
 
 
+def _proxy_post(endpoint: str, payload_dict: dict, timeout: int = 15) -> dict:
+    port = int(ADDON.getSetting("proxy_port") or 47325)
+    url = "http://127.0.0.1:{}{}".format(port, endpoint)
+    payload = json.dumps(payload_dict).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def _register_with_proxy(file_info: dict, nzb_path: str, meta: dict) -> str:
     port = int(ADDON.getSetting("proxy_port") or 47325)
-    url = "http://127.0.0.1:{}/register".format(port)
     payload_dict = dict(file_info)
     payload_dict["nzb_path"] = nzb_path
     payload_dict["meta"] = meta or {}
-    payload = json.dumps(payload_dict).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    data = _proxy_post("/register", payload_dict, timeout=15)
     token = data["token"]
     safe_name = urllib.parse.quote(file_info["filename"])
     return "http://127.0.0.1:{}/stream/{}/{}".format(port, token, safe_name)
+
+
+def _is_obfuscated_name(filename: str) -> bool:
+    stem = os.path.splitext(os.path.basename(filename or ""))[0]
+    if not stem:
+        return True
+    if " " not in stem and "." not in stem and "_" not in stem and "-" not in stem and len(stem) >= 16:
+        return True
+    return False
+
+
+def _resolve_best_metadata(stream_filename: str, nzb_path: str) -> dict:
+    nzb_base = os.path.basename((nzb_path or "").replace("\\", "/"))
+    meta = None
+    if stream_filename and not _is_obfuscated_name(stream_filename):
+        meta = _get_metadata_for_file(stream_filename)
+    if not meta and nzb_base:
+        meta = _get_metadata_for_file(nzb_base)
+    if meta:
+        meta["_checked"] = True
+    return meta or {}
+
+
+def _play_archive_or_probe(parsed: dict, nzb_path: str, is_resolved: bool, from_playlist: bool):
+    """Handle multi-volume 7z/RAR/split archives and obfuscated files via the local proxy."""
+    port = int(ADDON.getSetting("proxy_port") or 47325)
+    auto_largest = ADDON.getSetting("auto_select_largest").lower() == "true"
+    archive_sets = parsed.get("archive_sets") or []
+    unknown_files = parsed.get("unknown_files") or []
+    password = parsed.get("password") or ""
+    nzb_base = os.path.basename((nzb_path or "").replace("\\", "/"))
+    meta = _resolve_best_metadata("", nzb_path)
+
+    if archive_sets:
+        if len(archive_sets) == 1 or auto_largest:
+            chosen_set = archive_sets[0]
+        else:
+            labels = [
+                "{} ({} parts, {})".format(s["name"], s["volume_count"], _format_size(s["estimated_size"]))
+                for s in archive_sets
+            ]
+            idx = xbmcgui.Dialog().select("Select Archive to Stream", labels)
+            if idx < 0:
+                if is_resolved:
+                    xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+                return
+            chosen_set = archive_sets[idx]
+
+        _notify(
+            "Opening {} archive ({} parts)...".format(
+                chosen_set["archive_type"].upper(), chosen_set["volume_count"]
+            ),
+            ms=3000,
+        )
+        endpoint = "/register_archive"
+        req_base = {
+            "name": chosen_set["name"],
+            "volumes": chosen_set["volumes"],
+            "nzb_path": nzb_path,
+            "meta": meta,
+            "file_index": 0,
+        }
+    elif unknown_files:
+        _notify("Probing obfuscated NZB file...", ms=2500)
+        endpoint = "/register_probe"
+        req_base = {
+            "file_info": unknown_files[0],
+            "fallback_name": nzb_base,
+            "nzb_path": nzb_path,
+            "meta": meta,
+        }
+    else:
+        xbmc.log("[LocalNZB] No playable video or supported archive found in: {}".format(nzb_path), xbmc.LOGWARNING)
+        _notify("No playable video or supported archive found in NZB.", icon=xbmcgui.NOTIFICATION_WARNING)
+        if is_resolved:
+            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+        return
+
+    res = None
+    for attempt in range(3):
+        req_payload = dict(req_base)
+        req_payload["password"] = password
+        try:
+            res = _proxy_post(endpoint, req_payload, timeout=60)
+        except Exception as e:
+            xbmc.log("[LocalNZB] Archive proxy error for {}: {}".format(nzb_path, e), xbmc.LOGERROR)
+            _notify("Local proxy error: {}".format(e), icon=xbmcgui.NOTIFICATION_ERROR)
+            if is_resolved:
+                xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+            return
+
+        if res.get("ok"):
+            break
+
+        err_code = res.get("error_code") or ""
+        err_msg = res.get("message") or "Unknown archive error."
+        xbmc.log("[LocalNZB] Archive rejected [{}] ({}): {}".format(err_code, nzb_path, err_msg), xbmc.LOGWARNING)
+
+        if err_code in ("PASSWORD_REQUIRED", "WRONG_PASSWORD") and attempt < 2:
+            heading = "Wrong Password — Retry" if err_code == "WRONG_PASSWORD" else "Enter Archive Password"
+            entered = xbmcgui.Dialog().input(heading, type=xbmcgui.INPUT_ALPHANUM)
+            if not entered:
+                if is_resolved:
+                    xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+                return
+            password = entered.strip()
+            continue
+
+        if err_code == "COMPRESSED_ARCHIVE":
+            method = res.get("method") or "Compressed"
+            xbmcgui.Dialog().ok(
+                "Local NZB Streaming — Compressed Archive",
+                "This archive uses [B]{}[/B] compression (not Store/Copy).\n\n"
+                "Compressed archives cannot be seek-streamed directly at normal speed without full extraction. "
+                "Please choose an uncompressed (Store / direct MKV) NZB or download it via SABnzbd.".format(method)
+            )
+        elif err_code == "NO_AES_LIB":
+            xbmcgui.Dialog().ok(
+                "Local NZB Streaming — Missing AES Module",
+                "This archive is encrypted and requires [B]script.module.pycryptodome[/B] in Kodi to decrypt on the fly."
+            )
+        else:
+            xbmcgui.Dialog().ok("Local NZB Streaming", err_msg)
+
+        if is_resolved:
+            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+        return
+
+    if not res or not res.get("ok"):
+        if is_resolved:
+            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+        return
+
+    vfiles = res.get("video_files") or []
+    if len(vfiles) > 1 and not auto_largest and endpoint == "/register_archive":
+        labels = ["{} ({})".format(v["filename"], _format_size(v["size"])) for v in vfiles]
+        idx = xbmcgui.Dialog().select("Select Video Inside Archive", labels)
+        if idx < 0:
+            if is_resolved:
+                xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+            return
+        if idx != 0:
+            req_payload = dict(req_base)
+            req_payload["password"] = password
+            req_payload["file_index"] = idx
+            res = _proxy_post(endpoint, req_payload, timeout=30)
+            if not res.get("ok"):
+                _notify(res.get("message", "Archive error"), icon=xbmcgui.NOTIFICATION_ERROR)
+                if is_resolved:
+                    xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+                return
+
+    selected_name = res.get("selected_filename") or nzb_base
+    token = res["token"]
+    arc_type = (res.get("archive_type") or "").upper()
+    is_enc = bool(res.get("encrypted"))
+    method_label = res.get("method") or "Store"
+
+    better_meta = _resolve_best_metadata(selected_name, nzb_path)
+    if better_meta and better_meta != meta:
+        meta = better_meta
+        try:
+            if endpoint == "/register_archive":
+                req_upd = dict(req_base)
+                req_upd["password"] = password
+                req_upd["meta"] = meta
+                _proxy_post(endpoint, req_upd, timeout=10)
+        except Exception:
+            pass
+
+    if is_enc:
+        _notify(
+            "{} ({}) — slight startup delay, normal playback speed.".format(arc_type, method_label),
+            ms=4500,
+        )
+    elif arc_type in ("7Z", "RAR5", "RAR4"):
+        _notify(
+            "{} (Uncompressed Store) — streaming at full speed.".format(arc_type),
+            ms=3500,
+        )
+
+    safe_name = urllib.parse.quote(selected_name)
+    stream_url = "http://127.0.0.1:{}/stream/{}/{}".format(port, token, safe_name)
+
+    display_name = selected_name if not _is_obfuscated_name(selected_name) else nzb_base
+    _save_recent(nzb_path, display_name, meta)
+    pb = db.get_playback(nzb_path) if ADDON.getSetting("save_resume").lower() == "true" else {}
+
+    li = xbmcgui.ListItem(label=display_name, path=stream_url)
+    _apply_meta_to_listitem(li, display_name, meta, None if is_resolved else pb)
+    li.getVideoInfoTag().setFilenameAndPath(stream_url)
+
+    if is_resolved:
+        xbmcplugin.setResolvedUrl(HANDLE, True, li)
+    else:
+        if pb and not pb.get("watched") and pb.get("position", 0) > 15:
+            if xbmcgui.Dialog().yesno(
+                "Local NZB Streaming",
+                "Resume from {}?".format(_format_time(pb["position"]))
+            ):
+                li.setProperty("StartOffset", str(pb["position"]))
+        xbmc.Player().play(stream_url, li)
+
+    if not from_playlist:
+        _queue_next_episodes(nzb_path, display_name, meta)
 
 
 def play_nzb(nzb_path: str, is_resolved: bool = False, from_playlist: bool = False):
@@ -602,6 +812,7 @@ def play_nzb(nzb_path: str, is_resolved: bool = False, from_playlist: bool = Fal
     try:
         parsed = parse_nzb_vfs(nzb_path)
     except Exception as e:
+        xbmc.log("[LocalNZB] Failed to parse NZB {}: {}".format(nzb_path, e), xbmc.LOGERROR)
         _notify("Failed to parse NZB: {}".format(e), icon=xbmcgui.NOTIFICATION_ERROR)
         if is_resolved:
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
@@ -609,15 +820,7 @@ def play_nzb(nzb_path: str, is_resolved: bool = False, from_playlist: bool = Fal
 
     video_files = parsed["video_files"]
     if not video_files:
-        if parsed["archive_files"]:
-            xbmcgui.Dialog().ok(
-                "Local NZB Streaming",
-                "This NZB contains compressed RAR/archive files. Direct streaming requires uncompressed video files (e.g. MKV/MP4)."
-            )
-        else:
-            _notify("No playable video files found in NZB.", icon=xbmcgui.NOTIFICATION_WARNING)
-        if is_resolved:
-            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+        _play_archive_or_probe(parsed, nzb_path, is_resolved=is_resolved, from_playlist=from_playlist)
         return
 
     auto_largest = ADDON.getSetting("auto_select_largest").lower() == "true"
@@ -632,13 +835,12 @@ def play_nzb(nzb_path: str, is_resolved: bool = False, from_playlist: bool = Fal
             return
         chosen = video_files[idx]
 
-    meta = _get_metadata_for_file(chosen["filename"])
-    if meta:
-        meta["_checked"] = True
+    meta = _resolve_best_metadata(chosen["filename"], nzb_path)
 
     try:
         stream_url = _register_with_proxy(chosen, nzb_path, meta)
     except Exception as e:
+        xbmc.log("[LocalNZB] Local proxy error for {}: {}".format(nzb_path, e), xbmc.LOGERROR)
         _notify("Local proxy error: {}".format(e), icon=xbmcgui.NOTIFICATION_ERROR)
         if is_resolved:
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())

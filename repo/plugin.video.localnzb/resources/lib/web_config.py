@@ -214,7 +214,7 @@ def _render_html(addon, status_msg="", status_ok=True) -> bytes:
 </head>
 <body>
 <div class="wrap">
-  <h1>Local NZB Streaming v1.4.9</h1>
+  <h1>Local NZB Streaming v1.5.0</h1>
   <div class="sub">الإعداد السريع والمزامنة ورفع ملفات NZB مباشرة إلى كودي — by Adel</div>
   {banner}
 
