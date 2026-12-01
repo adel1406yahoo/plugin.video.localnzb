@@ -729,7 +729,7 @@ def router(paramstring: str):
     elif action == "auth_sync":
         sync_manager.authorize_provider_qr()
     elif action == "sync_now":
-        ok, msg = sync_manager.pull_all_from_provider()
+        ok, msg = sync_manager.pull_all_from_provider(force=True)
         _notify(msg, icon=xbmcgui.NOTIFICATION_INFO if ok else xbmcgui.NOTIFICATION_WARNING)
         xbmc.executebuiltin("Container.Refresh")
     elif action == "web_config":

@@ -398,3 +398,15 @@ msgstr ""
 msgctxt "#30131"
 msgid "Optional OAuth Client ID for WeTrakr device QR login."
 msgstr ""
+
+msgctxt "#30132"
+msgid "WeTrakr Client Secret"
+msgstr ""
+
+msgctxt "#30133"
+msgid "Your WeTrakr API App Client Secret (pre-configured by default)."
+msgstr ""
+
+msgctxt "#30134"
+msgid "WeTrakr Refresh Token"
+msgstr ""

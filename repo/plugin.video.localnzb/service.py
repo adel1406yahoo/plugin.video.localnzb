@@ -83,7 +83,7 @@ class NZBPlaybackMonitor(xbmc.Player):
             self._last_save = now
             self._commit(ended=False, push_cloud=False)
 
-    def _commit(self, ended: bool = False, push_cloud: bool = True):
+    def _commit(self, ended: bool = False, push_cloud: bool = True, is_stop: bool = False):
         if not self.active_path:
             return
         pos = self.last_pos
@@ -100,7 +100,7 @@ class NZBPlaybackMonitor(xbmc.Player):
                 db.save_playback(self.active_path, self.active_filename, pos, dur, watched=0)
 
         if push_cloud and self.active_meta:
-            action = "stop" if (ended or pct >= threshold) else "pause"
+            action = "stop" if (is_stop or ended or pct >= threshold) else "pause"
             if ended or pct >= 2.0:
                 sync_manager.scrobble_async(action, self.active_meta, pct)
 
@@ -110,7 +110,7 @@ class NZBPlaybackMonitor(xbmc.Player):
                 self.last_pos = float(self.getTime() or self.last_pos)
             except Exception:
                 pass
-            self._commit(ended=False, push_cloud=True)
+            self._commit(ended=False, push_cloud=True, is_stop=False)
 
     def onPlayBackResumed(self):
         if self.active_path and self.active_meta:
@@ -122,13 +122,13 @@ class NZBPlaybackMonitor(xbmc.Player):
 
     def onPlayBackStopped(self):
         if self.active_path:
-            self._commit(ended=False, push_cloud=True)
+            self._commit(ended=False, push_cloud=True, is_stop=True)
             self.active_path = None
             self.active_meta = None
 
     def onPlayBackEnded(self):
         if self.active_path:
-            self._commit(ended=True, push_cloud=True)
+            self._commit(ended=True, push_cloud=True, is_stop=True)
             self.active_path = None
             self.active_meta = None
 
@@ -138,6 +138,7 @@ class NZBServiceMonitor(xbmc.Monitor):
         super().__init__()
         self.proxy = None
         self.current_port = None
+        sync_manager.ensure_default_credentials()
         self._start_proxy()
         self.player = NZBPlaybackMonitor(lambda: self.proxy)
         self._last_cloud_sync = 0.0
@@ -164,7 +165,7 @@ class NZBServiceMonitor(xbmc.Monitor):
         now = time.time()
         if now - self._last_cloud_sync >= 1800:  # Every 30 minutes
             self._last_cloud_sync = now
-            threading.Thread(target=sync_manager.pull_all_from_provider, daemon=True).start()
+            threading.Thread(target=sync_manager.pull_all_from_provider, kwargs={"force": False}, daemon=True).start()
 
     def onSettingsChanged(self):
         new_port = self._get_port()

@@ -54,6 +54,13 @@ def _connect():
             updated_at INTEGER DEFAULT 0
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS sync_state (
+            state_key TEXT PRIMARY KEY,
+            state_val TEXT NOT NULL,
+            updated_at INTEGER DEFAULT 0
+        )
+    """)
     conn.commit()
     return conn
 
@@ -263,6 +270,28 @@ def set_cached_meta(cache_key: str, meta: dict):
             """INSERT INTO meta_cache (cache_key, data, updated_at) VALUES (?, ?, ?)
                ON CONFLICT(cache_key) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at""",
             (cache_key, json.dumps(meta, ensure_ascii=False), int(time.time()))
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_sync_state(state_key: str, default: str = "") -> str:
+    conn = _connect()
+    try:
+        row = conn.execute("SELECT state_val FROM sync_state WHERE state_key = ?", (state_key,)).fetchone()
+        return row["state_val"] if row else default
+    finally:
+        conn.close()
+
+
+def set_sync_state(state_key: str, state_val: str):
+    conn = _connect()
+    try:
+        conn.execute(
+            """INSERT INTO sync_state (state_key, state_val, updated_at) VALUES (?, ?, ?)
+               ON CONFLICT(state_key) DO UPDATE SET state_val=excluded.state_val, updated_at=excluded.updated_at""",
+            (state_key, str(state_val), int(time.time()))
         )
         conn.commit()
     finally:

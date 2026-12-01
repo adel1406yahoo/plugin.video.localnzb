@@ -256,10 +256,17 @@
                 </setting>
                 <setting id="wetrakr_client_id" type="string" label="30130" help="30131">
                     <level>0</level>
-                    <default></default>
+                    <default>05fa38bd287c4f804214ee804a184bef</default>
                     <constraints><allowempty>true</allowempty></constraints>
                     <dependencies><dependency type="enable" setting="sync_provider">wetrakr</dependency></dependencies>
                     <control type="edit" format="string"><heading>30130</heading></control>
+                </setting>
+                <setting id="wetrakr_client_secret" type="string" label="30132" help="30133">
+                    <level>0</level>
+                    <default>5942971e2e82f3dda6abe0b32ec275099c7dac641026b537a9c085a63833d25d</default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">wetrakr</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30132</heading><hidden>true</hidden></control>
                 </setting>
                 <setting id="wetrakr_api_key" type="string" label="30128" help="30129">
                     <level>0</level>
@@ -267,6 +274,13 @@
                     <constraints><allowempty>true</allowempty></constraints>
                     <dependencies><dependency type="enable" setting="sync_provider">wetrakr</dependency></dependencies>
                     <control type="edit" format="string"><heading>30128</heading><hidden>true</hidden></control>
+                </setting>
+                <setting id="wetrakr_refresh_token" type="string" label="30134" help="30117">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <dependencies><dependency type="enable" setting="sync_provider">wetrakr</dependency></dependencies>
+                    <control type="edit" format="string"><heading>30134</heading><hidden>true</hidden></control>
                 </setting>
             </group>
         </category>

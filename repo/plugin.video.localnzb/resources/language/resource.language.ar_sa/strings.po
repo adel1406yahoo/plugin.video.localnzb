@@ -398,3 +398,15 @@ msgstr "معرف تطبيق WeTrakr (لتفعيل QR)"
 msgctxt "#30131"
 msgid "Optional OAuth Client ID for WeTrakr device QR login."
 msgstr "معرف التطبيق لتفعيل WeTrakr عبر QR Code."
+
+msgctxt "#30132"
+msgid "WeTrakr Client Secret"
+msgstr "الرمز السري (WeTrakr Client Secret)"
+
+msgctxt "#30133"
+msgid "Your WeTrakr API App Client Secret (pre-configured by default)."
+msgstr "الرمز السري لتطبيق WeTrakr (مضبوط تلقائياً بشكل افتراضي)."
+
+msgctxt "#30134"
+msgid "WeTrakr Refresh Token"
+msgstr "توكن التحديث لـ WeTrakr (Refresh Token)"

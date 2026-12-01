@@ -214,7 +214,7 @@ def _render_html(addon, status_msg="", status_ok=True) -> bytes:
 </head>
 <body>
 <div class="wrap">
-  <h1>Local NZB Streaming v1.4.5</h1>
+  <h1>Local NZB Streaming v1.4.9</h1>
   <div class="sub">الإعداد السريع والمزامنة ورفع ملفات NZB مباشرة إلى كودي — by Adel</div>
   {banner}
 
@@ -300,7 +300,7 @@ def _render_html(addon, status_msg="", status_ok=True) -> bytes:
           <input type="password" name="wetrakr_api_key" value="{g('wetrakr_api_key')}">
         </div>
       </div>
-      <div class="muted">ملاحظة لـ Trakt: بعد حفظ Client ID و Secret، اضغط على Authorize Trakt من القائمة الرئيسية في كودي.</div>
+      <div class="muted">ملاحظة لـ Trakt و WeTrakr: مفاتيح التطبيق مدمجة تلقائياً — فقط اختر الخدمة واحفظ ثم اضغط Authorize (QR Code) من القائمة الرئيسية في كودي.</div>
     </div>
 
     <div class="card">
