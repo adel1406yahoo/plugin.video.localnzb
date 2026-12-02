@@ -30,3 +30,27 @@ msgstr "إظهار المجلدات أولاً"
 msgctxt "#32007"
 msgid "Sort mode"
 msgstr "وضع الفرز"
+
+msgctxt "#32008"
+msgid "Torbox API Key (Account Status & Cloud Housekeeping)"
+msgstr "مفتاح Torbox API (لحالة الحساب وتنظيف السحابة)"
+
+msgctxt "#32010"
+msgid "Downloads & Export"
+msgstr "التحميلات والتصدير"
+
+msgctxt "#32011"
+msgid "Default download folder"
+msgstr "مجلد التحميل الافتراضي"
+
+msgctxt "#32012"
+msgid "Ask for sub-folder when downloading"
+msgstr "السؤال عن مجلد فرعي عند التحميل"
+
+msgctxt "#32013"
+msgid "Download in background (non-blocking)"
+msgstr "التحميل في الخلفية (دون حجب التصفح)"
+
+msgctxt "#32014"
+msgid "Default .strm export folder"
+msgstr "مجلد تصدير ملفات .strm الافتراضي"

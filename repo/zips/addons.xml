@@ -24,7 +24,7 @@
         </assets>
     </extension>
 </addon>
-<addon id="plugin.video.torbox.browser" name="Torbox Browser" version="2.0.10" provider-name="Adel">
+<addon id="plugin.video.torbox.browser" name="Torbox Browser" version="2.1.3" provider-name="Adel">
   <requires>
     <import addon="xbmc.python" version="3.0.1" />
     <import addon="script.module.requests" version="2.31.0" optional="true" />
@@ -33,10 +33,10 @@
     <provides>video</provides>
   </extension>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Browse and play your Torbox WebDAV library in Kodi.</summary>
-    <summary lang="ar_SA">تصفح وشغّل مكتبة Torbox WebDAV داخل Kodi.</summary>
-    <description lang="en_GB">Torbox WebDAV browser with working in-app sorting, recent playback, and file sizes.</description>
-    <description lang="ar_SA">متصفح Torbox WebDAV مع فرز داخلي فعلي وآخر تشغيل وإظهار الأحجام.</description>
+    <summary lang="en_GB">Browse, manage, download, and play your Torbox cloud library in Kodi.</summary>
+    <summary lang="ar_SA">تصفح وأدر وحمّل وشغّل مكتبة سحابة Torbox داخل Kodi.</summary>
+    <description lang="en_GB">Torbox WebDAV &amp; Cloud Manager add-on with instant cached search and search history, account status, cloud housekeeping (delete, bulk delete, pause/resume), local downloads with sub-folder picker, display aliases, .strm export, in-app sorting, and recently played tracking.</description>
+    <description lang="ar_SA">إضافة Torbox WebDAV وإدارة السحابة مع بحث فوري وسجل بحث محفوظ وحالة الحساب وتنظيف السحابة (الحذف، الحذف المتعدد، الإيقاف/الاستئناف) والتحميل المحلي مع اختيار المجلد الفرعي وإعادة التسمية للعرض وتصدير .strm والفرز وآخر تشغيل.</description>
     <platform>all</platform>
     <license>MIT</license>
     <assets>
@@ -45,7 +45,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="repository.adel" name="Adel Repository" version="1.0.0" provider-name="Adel">
+<addon id="repository.adel" name="Adel Repository" version="1.0.1" provider-name="Adel">
     <extension point="xbmc.addon.repository" name="Adel Repository">
         <dir minversion="19.0.0">
             <info compressed="false">https://raw.githubusercontent.com/adel1406yahoo/plugin.video.localnzb/main/repo/zips/addons.xml</info>

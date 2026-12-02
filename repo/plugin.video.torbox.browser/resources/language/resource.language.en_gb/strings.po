@@ -30,3 +30,27 @@ msgstr "Show folders first"
 msgctxt "#32007"
 msgid "Sort mode"
 msgstr "Sort mode"
+
+msgctxt "#32008"
+msgid "Torbox API Key (Account Status & Cloud Housekeeping)"
+msgstr "Torbox API Key (Account Status & Cloud Housekeeping)"
+
+msgctxt "#32010"
+msgid "Downloads & Export"
+msgstr "Downloads & Export"
+
+msgctxt "#32011"
+msgid "Default download folder"
+msgstr "Default download folder"
+
+msgctxt "#32012"
+msgid "Ask for sub-folder when downloading"
+msgstr "Ask for sub-folder when downloading"
+
+msgctxt "#32013"
+msgid "Download in background (non-blocking)"
+msgstr "Download in background (non-blocking)"
+
+msgctxt "#32014"
+msgid "Default .strm export folder"
+msgstr "Default .strm export folder"
