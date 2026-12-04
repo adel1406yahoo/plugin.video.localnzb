@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.arablite" name="ArabLite" version="2.0.0" provider-name="Adel">
+    <requires>
+        <import addon="xbmc.python" version="3.0.1"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en">Lightweight Multi-Source Stremio Client for Kodi &amp; Widgets</summary>
+        <summary lang="ar">إضافة خفيفة متعددة المصادر للأعمال العربية والتركية والودجت</summary>
+        <description lang="ar">إضافة خفيفة وسريعة مخصصة لقراءة كتالوجات ومصادر Stremio (مثل Aradeb وTarboosh) مباشرة مع دعم ودجت البحث في Arctic Fuse 3.</description>
+        <platform>all</platform>
+        <reuselanguageinvoker>true</reuselanguageinvoker>
+        <assets>
+            <icon>resources/icon.png</icon>
+            <fanart>resources/fanart.png</fanart>
+        </assets>
+    </extension>
+</addon>

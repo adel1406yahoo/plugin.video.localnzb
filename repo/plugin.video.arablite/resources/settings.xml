@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+    <category label="المصادر">
+        <setting type="lsep" label="المصدر الأول (Aradeb)"/>
+        <setting id="src1_enabled" type="bool" label="تفعيل المصدر الأول" default="true"/>
+        <setting id="src1_name" type="text" label="الاسم" default="Aradeb"/>
+        <setting id="src1_url" type="text" label="رابط manifest.json" default=""/>
+
+        <setting type="lsep" label="المصدر الثاني (Tarboosh)"/>
+        <setting id="src2_enabled" type="bool" label="تفعيل المصدر الثاني" default="true"/>
+        <setting id="src2_name" type="text" label="الاسم" default="Tarboosh"/>
+        <setting id="src2_url" type="text" label="رابط manifest.json" default=""/>
+
+        <setting type="lsep" label="المصدر الثالث (اختياري)"/>
+        <setting id="src3_enabled" type="bool" label="تفعيل المصدر الثالث" default="false"/>
+        <setting id="src3_name" type="text" label="الاسم" default="مصدر إضافي"/>
+        <setting id="src3_url" type="text" label="رابط manifest.json" default=""/>
+    </category>
+
+    <category label="الأداء والتشغيل">
+        <setting id="cache_minutes" type="slider" label="مدة الكاش للكتالوج (بالدقائق)" default="30" range="0,5,180" option="int"/>
+        <setting id="autoplay_single" type="bool" label="تشغيل مباشر عند وجود مصدر واحد فقط" default="true"/>
+        <setting id="skip_single_season" type="bool" label="فتح الحلقات مباشرة للمسلسل ذي الموسم الواحد" default="true"/>
+        <setting id="show_next_page" type="bool" label="إظهار زر الصفحة التالية (عطّله للودجت)" default="false"/>
+        <setting id="tag_source_in_search" type="bool" label="إظهار اسم المصدر بجانب نتائج البحث الموحّد" default="true"/>
+    </category>
+</settings>
