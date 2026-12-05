@@ -1,0 +1,28 @@
+{
+    "name": "ArabLite",
+    "plugin": "plugin.video.arablite",
+    "icon": "special://home/addons/plugin.video.arablite/resources/icon.png",
+    "priority": 100,
+    "is_resolvable": "true",
+    "make_playlist": "false",
+    "assert": {
+        "play_movie": [
+            "title"
+        ],
+        "play_episode": [
+            "showname",
+            "season",
+            "episode"
+        ],
+        "search_movie": [
+            "title"
+        ],
+        "search_episode": [
+            "showname"
+        ]
+    },
+    "play_movie": "plugin://plugin.video.arablite/?action=tmdb_play&type=movie&tmdb_id={tmdb}&imdb_id={imdb}&title={title_url}&year={year}",
+    "play_episode": "plugin://plugin.video.arablite/?action=tmdb_play&type=series&tmdb_id={tmdb}&imdb_id={imdb}&season={season}&episode={episode}&title={showname_url}&year={year}",
+    "search_movie": "plugin://plugin.video.arablite/?action=search&source=all&media_type=movie&q={title_url}",
+    "search_episode": "plugin://plugin.video.arablite/?action=search&source=all&media_type=series&q={showname_url}"
+}

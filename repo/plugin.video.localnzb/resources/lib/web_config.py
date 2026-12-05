@@ -214,7 +214,7 @@ def _render_html(addon, status_msg="", status_ok=True) -> bytes:
 </head>
 <body>
 <div class="wrap">
-  <h1>Local NZB Streaming v1.5.0</h1>
+  <h1>Local NZB Streaming v1.5.4</h1>
   <div class="sub">الإعداد السريع والمزامنة ورفع ملفات NZB مباشرة إلى كودي — by Adel</div>
   {banner}
 
@@ -247,7 +247,17 @@ def _render_html(addon, status_msg="", status_ok=True) -> bytes:
         </div>
         <div class="row">
           <label>أقصى اتصالات (Connections)</label>
-          <input type="number" name="nntp_connections" value="{g('nntp_connections', 8)}" min="1" max="30">
+          <input type="number" name="nntp_connections" value="{g('nntp_connections', 16)}" min="1" max="50">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="row">
+          <label>السحب المسبق (Prefetch Segments)</label>
+          <input type="number" name="prefetch_segments" value="{g('prefetch_segments', 16)}" min="1" max="40">
+        </div>
+        <div class="row">
+          <label>حجم الكاش (Cache Segments)</label>
+          <input type="number" name="cache_segments" value="{g('cache_segments', 32)}" min="4" max="80">
         </div>
       </div>
       <div class="grid2">
@@ -411,6 +421,7 @@ def _render_html(addon, status_msg="", status_ok=True) -> bytes:
 def _apply_form(addon, form: dict):
     str_keys = [
         "nntp_host", "nntp_port", "nntp_user", "nntp_pass", "nntp_connections",
+        "prefetch_segments", "cache_segments",
         "backup_host", "backup_port", "backup_user", "backup_pass", "backup_connections",
         "tmdb_api_key", "tvdb_api_key", "meta_language", "default_folder",
         "sync_provider", "trakt_client_id", "trakt_client_secret",
@@ -422,9 +433,13 @@ def _apply_form(addon, form: dict):
     ]
     for k in str_keys:
         if k in form:
-            addon.setSetting(k, form[k].strip())
+            val = form[k].strip()
+            if addon.getSetting(k) != val:
+                addon.setSetting(k, val)
     for k in bool_keys:
-        addon.setSetting(k, "true" if form.get(k) == "true" else "false")
+        val = "true" if form.get(k) == "true" else "false"
+        if addon.getSetting(k).lower() != val:
+            addon.setSetting(k, val)
 
 
 def _make_config_handler(on_saved_cb, on_play_cb):

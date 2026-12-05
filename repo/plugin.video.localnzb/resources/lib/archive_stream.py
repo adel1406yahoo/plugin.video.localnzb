@@ -17,9 +17,11 @@ import lzma
 import os
 import struct
 import threading
+import time
 import zlib
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
+from resources.lib.priority_pool import PriorityFetchPool
 
 try:
     import xbmc
@@ -60,55 +62,206 @@ class ArchiveError(Exception):
 
 
 # ---------------------------------------------------------------------------
-# AES-CBC Backend (Kodi Cryptodome -> PyCryptodome -> cryptography)
+# AES-CBC Backend (Native OpenSSL EVP -> Cryptodome -> Crypto -> cryptography)
 # ---------------------------------------------------------------------------
 
 _AES_BACKEND = None
+_OpenSSLDecryptorCls = None
 _CryptodomeAES = None
 _CryptoAES = None
 _CryptographyCipher = None
 
-try:
-    from Cryptodome.Cipher import AES as _CryptodomeAES
-    _AES_BACKEND = "Cryptodome"
-except ImportError:
+
+def _try_load_openssl_evp():
+    """Load native OpenSSL libcrypto EVP AES-CBC (ARM/NEON hardware-accelerated, GIL-releasing).
+    Verified against official NIST SP 800-38A AES-256-CBC and AES-128-CBC test vectors."""
+    import ctypes
+    import ctypes.util
+    candidates = [
+        "libcrypto.so.3",
+        "libcrypto.so.1.1",
+        "libcrypto.so",
+        ctypes.util.find_library("crypto"),
+    ]
+    lib = None
+    loaded_name = None
+    for name in candidates:
+        if not name:
+            continue
+        try:
+            cand = ctypes.CDLL(name)
+            _ = cand.EVP_CIPHER_CTX_new
+            _ = cand.EVP_CIPHER_CTX_free
+            _ = cand.EVP_CIPHER_CTX_set_padding
+            _ = cand.EVP_DecryptInit_ex
+            _ = cand.EVP_DecryptUpdate
+            _ = cand.EVP_aes_256_cbc
+            _ = cand.EVP_aes_128_cbc
+            lib = cand
+            loaded_name = name
+            break
+        except Exception:
+            continue
+    if lib is None:
+        return None, None
+
+    lib.EVP_CIPHER_CTX_new.argtypes = []
+    lib.EVP_CIPHER_CTX_new.restype = ctypes.c_void_p
+    lib.EVP_CIPHER_CTX_free.argtypes = [ctypes.c_void_p]
+    lib.EVP_CIPHER_CTX_free.restype = None
+    lib.EVP_CIPHER_CTX_set_padding.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    lib.EVP_CIPHER_CTX_set_padding.restype = ctypes.c_int
+    lib.EVP_aes_256_cbc.argtypes = []
+    lib.EVP_aes_256_cbc.restype = ctypes.c_void_p
+    lib.EVP_aes_128_cbc.argtypes = []
+    lib.EVP_aes_128_cbc.restype = ctypes.c_void_p
+    lib.EVP_DecryptInit_ex.argtypes = [
+        ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+        ctypes.c_char_p, ctypes.c_char_p,
+    ]
+    lib.EVP_DecryptInit_ex.restype = ctypes.c_int
+    lib.EVP_DecryptUpdate.argtypes = [
+        ctypes.c_void_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_int),
+        ctypes.c_char_p, ctypes.c_int,
+    ]
+    lib.EVP_DecryptUpdate.restype = ctypes.c_int
+
+    class _OpenSSLAESCBCDecryptor:
+        def __init__(self, key: bytes, iv: bytes):
+            self._lib = lib
+            self._ctx = lib.EVP_CIPHER_CTX_new()
+            if not self._ctx:
+                raise RuntimeError("EVP_CIPHER_CTX_new failed")
+            cipher = lib.EVP_aes_256_cbc() if len(key) == 32 else lib.EVP_aes_128_cbc()
+            if lib.EVP_DecryptInit_ex(self._ctx, cipher, None, key, iv) != 1:
+                self.close()
+                raise RuntimeError("EVP_DecryptInit_ex failed")
+            lib.EVP_CIPHER_CTX_set_padding(self._ctx, 0)
+
+        def decrypt(self, data: bytes) -> bytes:
+            n = len(data)
+            if not n:
+                return b""
+            out = ctypes.create_string_buffer(n)
+            out_len = ctypes.c_int(0)
+            if self._lib.EVP_DecryptUpdate(self._ctx, out, ctypes.byref(out_len), data, n) != 1:
+                raise RuntimeError("EVP_DecryptUpdate failed")
+            return out.raw[:out_len.value]
+
+        def close(self):
+            ctx = getattr(self, "_ctx", None)
+            if ctx:
+                self._ctx = None
+                try:
+                    self._lib.EVP_CIPHER_CTX_free(ctx)
+                except Exception:
+                    pass
+
+        def __del__(self):
+            self.close()
+
+    # Self-test against NIST SP 800-38A vectors (multi-chunk streaming check)
     try:
-        from Crypto.Cipher import AES as _CryptoAES
-        _AES_BACKEND = "Crypto"
+        iv_t = bytes.fromhex("000102030405060708090a0b0c0d0e0f")
+        pt_t = bytes.fromhex("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51")
+        k256 = bytes.fromhex("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4")
+        ct256 = bytes.fromhex("f58c4c04d6e5f1ba779eabfb5f7bfbd69cfc4e967edb808d679f777bc6702c7d")
+        d256 = _OpenSSLAESCBCDecryptor(k256, iv_t)
+        try:
+            if d256.decrypt(ct256[:16]) + d256.decrypt(ct256[16:]) != pt_t:
+                return None, None
+        finally:
+            d256.close()
+
+        k128 = bytes.fromhex("2b7e151628aed2a6abf7158809cf4f3c")
+        ct128 = bytes.fromhex("7649abac8119b246cee98e9b12e9197d5086cb9b507219ee95db113a917678b2")
+        d128 = _OpenSSLAESCBCDecryptor(k128, iv_t)
+        try:
+            if d128.decrypt(ct128) != pt_t:
+                return None, None
+        finally:
+            d128.close()
+    except Exception:
+        return None, None
+
+    return _OpenSSLAESCBCDecryptor, loaded_name
+
+
+_OpenSSLDecryptorCls, _openssl_lib_name = _try_load_openssl_evp()
+if _OpenSSLDecryptorCls is not None:
+    _AES_BACKEND = "OpenSSL ({})".format(_openssl_lib_name)
+else:
+    try:
+        from Cryptodome.Cipher import AES as _CryptodomeAES
+        _AES_BACKEND = "Cryptodome"
     except ImportError:
         try:
-            from cryptography.hazmat.primitives.ciphers import (
-                Cipher as _CryptographyCipher,
-                algorithms as _crypto_algorithms,
-                modes as _crypto_modes,
-            )
-            _AES_BACKEND = "cryptography"
+            from Crypto.Cipher import AES as _CryptoAES
+            _AES_BACKEND = "Crypto"
         except ImportError:
-            _AES_BACKEND = None
+            try:
+                from cryptography.hazmat.primitives.ciphers import (
+                    Cipher as _CryptographyCipher,
+                    algorithms as _crypto_algorithms,
+                    modes as _crypto_modes,
+                )
+                _AES_BACKEND = "cryptography"
+            except ImportError:
+                _AES_BACKEND = None
 
 
 def has_aes_backend() -> bool:
     return _AES_BACKEND is not None
 
 
+class _StreamingAESCBCDecryptor:
+    """Persistent AES-CBC decryptor avoiding per-chunk key schedule expansion."""
+
+    def __init__(self, key: bytes, iv: bytes):
+        self._evp = None
+        self._cipher = None
+        if _OpenSSLDecryptorCls is not None:
+            self._evp = _OpenSSLDecryptorCls(key, iv)
+        elif _CryptodomeAES is not None:
+            self._cipher = _CryptodomeAES.new(key, _CryptodomeAES.MODE_CBC, iv)
+        elif _CryptoAES is not None:
+            self._cipher = _CryptoAES.new(key, _CryptoAES.MODE_CBC, iv)
+        elif _CryptographyCipher is not None:
+            self._cipher = _CryptographyCipher(_crypto_algorithms.AES(key), _crypto_modes.CBC(iv)).decryptor()
+        else:
+            raise ArchiveError(
+                "NO_AES_LIB",
+                "Encrypted archive requires OpenSSL libcrypto or script.module.pycryptodome in Kodi."
+            )
+
+    def decrypt(self, data: bytes) -> bytes:
+        if not data:
+            return b""
+        if len(data) % 16 != 0:
+            data = data[: (len(data) // 16) * 16]
+            if not data:
+                return b""
+        if self._evp is not None:
+            return self._evp.decrypt(data)
+        if _CryptographyCipher is not None and self._cipher is not None and _CryptodomeAES is None and _CryptoAES is None:
+            return self._cipher.update(data)
+        return self._cipher.decrypt(data)
+
+    def close(self):
+        if self._evp is not None:
+            self._evp.close()
+            self._evp = None
+        self._cipher = None
+
+
 def aes_cbc_decrypt(key: bytes, iv: bytes, data: bytes) -> bytes:
     if not data:
         return b""
-    if len(data) % 16 != 0:
-        data = data[: (len(data) // 16) * 16]
-        if not data:
-            return b""
-    if _AES_BACKEND == "Cryptodome":
-        return _CryptodomeAES.new(key, _CryptodomeAES.MODE_CBC, iv).decrypt(data)
-    if _AES_BACKEND == "Crypto":
-        return _CryptoAES.new(key, _CryptoAES.MODE_CBC, iv).decrypt(data)
-    if _AES_BACKEND == "cryptography":
-        dec = _CryptographyCipher(_crypto_algorithms.AES(key), _crypto_modes.CBC(iv)).decryptor()
-        return dec.update(data) + dec.finalize()
-    raise ArchiveError(
-        "NO_AES_LIB",
-        "Encrypted archive requires script.module.pycryptodome (or cryptography) in Kodi."
-    )
+    dec = _StreamingAESCBCDecryptor(key, iv)
+    try:
+        return dec.decrypt(data)
+    finally:
+        dec.close()
 
 
 # ---------------------------------------------------------------------------
@@ -149,29 +302,62 @@ def _is_video_filename(name: str) -> bool:
 class MultiVolumeVirtualReader:
     """Presents 1..N NZB file volumes as a single seekable virtual byte stream."""
 
-    def __init__(self, volumes: list, pool, prefetch_count: int = 4, cache_size: int = 16):
+    def __init__(self, volumes: list, pool, prefetch_count: int = 16, cache_size: int = 32):
         self.volumes = volumes
         self.pool = pool
         self.prefetch_count = max(1, int(prefetch_count))
-        self.cache_size = max(8, int(cache_size))
+        self.cache_size = max(24, int(cache_size), self.prefetch_count + 16)
+        self._perf_lock = threading.Lock()
+        self._perf_segs = 0
+        self._perf_nntp_s = 0.0
+        self._perf_yenc_s = 0.0
+        self._perf_aes_s = 0.0
+        self._perf_aes_calls = 0
 
         self.num_volumes = len(volumes)
         self.vol_sizes = [None] * self.num_volumes
         self.vol_seg_sizes = [None] * self.num_volumes
+        self._probed_vols = set()
         self.vol_offsets = []
         self.total_size = 0
 
         self._lock = threading.Lock()
         self._cache_lock = threading.Lock()
         self._cache = OrderedDict()
-        self._inflight = {}
-        self._executor = ThreadPoolExecutor(max_workers=min(8, self.prefetch_count + 2))
+        self._last_stream_pos = 0
+        workers = min(48, max(8, self.prefetch_count + 4))
+        self._executor = ThreadPoolExecutor(max_workers=workers)
+        self._fetch_pool = PriorityFetchPool(max_workers=workers)
         self._initialized = False
 
     def _fetch_seg_raw(self, vol_idx: int, seg_idx: int):
         msgid = self.volumes[vol_idx]['segments'][seg_idx]['msgid']
+        t0 = time.monotonic()
         raw = self.pool.fetch_body(msgid)
-        return decode_yenc(raw)
+        t1 = time.monotonic()
+        decoded, meta = decode_yenc(raw)
+        t2 = time.monotonic()
+        with self._perf_lock:
+            self._perf_segs += 1
+            self._perf_nntp_s += (t1 - t0)
+            self._perf_yenc_s += (t2 - t1)
+        return decoded, meta
+
+    def pop_perf_stats(self):
+        with self._perf_lock:
+            res = (
+                self._perf_segs,
+                self._perf_nntp_s,
+                self._perf_yenc_s,
+                self._perf_aes_s,
+                self._perf_aes_calls,
+            )
+            self._perf_segs = 0
+            self._perf_nntp_s = 0.0
+            self._perf_yenc_s = 0.0
+            self._perf_aes_s = 0.0
+            self._perf_aes_calls = 0
+            return res
 
     def _put_cache(self, key: tuple, data: bytes):
         with self._cache_lock:
@@ -205,6 +391,7 @@ class MultiVolumeVirtualReader:
 
         self.vol_sizes[vol_idx] = vsize
         self.vol_seg_sizes[vol_idx] = ssize
+        self._probed_vols.add(vol_idx)
         return vsize, ssize
 
     def _rebuild_offsets(self):
@@ -222,81 +409,130 @@ class MultiVolumeVirtualReader:
         with self._lock:
             if self._initialized:
                 return
-            v0_size, v0_seg = self._probe_volume_meta(0)
-            if self.num_volumes > 1:
-                self._probe_volume_meta(self.num_volumes - 1)
+            if self.num_volumes == 1:
+                self._probe_volume_meta(0)
+            else:
+                # Probe volume 0 and last volume in parallel immediately
+                f0 = self._executor.submit(self._probe_volume_meta, 0)
+                fl = self._executor.submit(self._probe_volume_meta, self.num_volumes - 1)
+                v0_size, v0_seg = f0.result()
+                fl.result()
+
                 est0 = self.volumes[0].get('estimated_size') or 0
-                to_probe = []
+                nseg0 = len(self.volumes[0].get('segments') or [])
+                unmatched = []
                 for i in range(1, self.num_volumes - 1):
                     esti = self.volumes[i].get('estimated_size') or 0
-                    if est0 > 0 and abs(esti - est0) <= max(65536, int(est0 * 0.05)):
+                    nsegi = len(self.volumes[i].get('segments') or [])
+                    size_close = (est0 > 0 and abs(esti - est0) <= max(1024, int(est0 * 0.02)))
+                    segs_same = (nseg0 > 0 and nsegi == nseg0)
+                    if size_close or segs_same:
                         self.vol_sizes[i] = v0_size
                         self.vol_seg_sizes[i] = v0_seg
                     else:
-                        to_probe.append(i)
-                if to_probe:
-                    futs = [self._executor.submit(self._probe_volume_meta, i) for i in to_probe]
-                    for f in futs:
-                        f.result()
+                        unmatched.append(i)
+
+                if unmatched:
+                    # Smart bucket probing: group intermediate volumes by segment count.
+                    # Handles archives where vol 0 != vol 1..N-2 or progressive split tiers
+                    # in ~1-10 probes instead of probing 186 volumes!
+                    buckets = {}
+                    for i in unmatched:
+                        nsegi = len(self.volumes[i].get('segments') or [])
+                        buckets.setdefault(nsegi, []).append(i)
+
+                    if len(buckets) <= 12:
+                        reps = [idxs[0] for idxs in buckets.values()]
+                        _log("Smart-probing {} size tier(s) for {}/{} archive volumes".format(
+                            len(reps), len(unmatched), self.num_volumes
+                        ))
+                        rep_futs = {
+                            nsegi: self._executor.submit(self._probe_volume_meta, idxs[0])
+                            for nsegi, idxs in buckets.items()
+                        }
+                        for nsegi, idxs in buckets.items():
+                            r_size, r_seg = rep_futs[nsegi].result()
+                            for vi in idxs:
+                                self.vol_sizes[vi] = r_size
+                                self.vol_seg_sizes[vi] = r_seg
+                    else:
+                        _log("Probing {}/{} non-uniform archive volumes".format(len(unmatched), self.num_volumes))
+                        futs = [self._executor.submit(self._probe_volume_meta, i) for i in unmatched]
+                        for f in futs:
+                            f.result()
             self._rebuild_offsets()
             self._initialized = True
 
     def verify_exact_total_size(self, expected_total: int):
         if self.total_size == expected_total or self.num_volumes <= 2:
             return
-        _log("Volume total mismatch (assumed={} vs expected={}), probing {} intermediate volumes".format(
-            self.total_size, expected_total, self.num_volumes - 2
-        ), xbmc.LOGWARNING)
         with self._lock:
-            futs = [self._executor.submit(self._probe_volume_meta, i) for i in range(1, self.num_volumes - 1)]
+            remaining = [i for i in range(1, self.num_volumes - 1) if i not in self._probed_vols]
+            if not remaining:
+                return
+            _log("Volume total mismatch (assumed={} vs expected={}), probing {} remaining volumes".format(
+                self.total_size, expected_total, len(remaining)
+            ), xbmc.LOGWARNING)
+            futs = [self._executor.submit(self._probe_volume_meta, i) for i in remaining]
             for f in futs:
                 f.result()
             self._rebuild_offsets()
 
     def _load_segment(self, key: tuple) -> bytes:
         vol_idx, seg_idx = key
-        try:
-            data, meta = self._fetch_seg_raw(vol_idx, seg_idx)
-            if seg_idx == 0 and meta.get('size'):
-                actual_sz = int(meta['size'])
-                if self.vol_sizes[vol_idx] != actual_sz:
-                    self.vol_sizes[vol_idx] = actual_sz
-                    self._rebuild_offsets()
-            self._put_cache(key, data)
-            return data
-        finally:
-            with self._cache_lock:
-                self._inflight.pop(key, None)
-
-    def _schedule_prefetch(self, vol_idx: int, start_seg: int):
-        count = 0
-        v = vol_idx
-        s = start_seg
-        with self._cache_lock:
-            while count < self.prefetch_count and v < self.num_volumes:
-                nsegs = len(self.volumes[v]['segments'])
-                if s >= nsegs:
-                    v += 1
-                    s = 0
-                    continue
-                key = (v, s)
-                if key not in self._cache and key not in self._inflight:
-                    self._inflight[key] = self._executor.submit(self._load_segment, key)
-                s += 1
-                count += 1
-
-    def get_volume_segment(self, vol_idx: int, seg_idx: int, prefetch: bool = True) -> bytes:
-        if prefetch:
-            self._schedule_prefetch(vol_idx, seg_idx + 1)
-        key = (vol_idx, seg_idx)
         with self._cache_lock:
             if key in self._cache:
                 self._cache.move_to_end(key)
                 return self._cache[key]
-            fut = self._inflight.get(key)
-            if fut is None:
-                fut = self._executor.submit(self._load_segment, key)
-                self._inflight[key] = fut
+        data, meta = self._fetch_seg_raw(vol_idx, seg_idx)
+        if seg_idx == 0 and meta.get('size'):
+            actual_sz = int(meta['size'])
+            if self.vol_sizes[vol_idx] != actual_sz:
+                self.vol_sizes[vol_idx] = actual_sz
+                self._rebuild_offsets()
+        self._put_cache(key, data)
+        return data
+
+    def _schedule_prefetch(self, vol_idx: int, start_seg: int, max_segs: int = None, epoch: int = None):
+        limit = self.prefetch_count if max_segs is None else min(self.prefetch_count, max_segs)
+        count = 0
+        v = vol_idx
+        s = start_seg
+        while count < limit and v < self.num_volumes:
+            nsegs = len(self.volumes[v]['segments'])
+            if s >= nsegs:
+                v += 1
+                s = 0
+                continue
+            key = (v, s)
+            with self._cache_lock:
+                in_cache = key in self._cache
+            if not in_cache:
+                self._fetch_pool.submit(
+                    key, lambda k=key: self._load_segment(k),
+                    priority=count + 1, is_prefetch=True, epoch=epoch,
+                )
+            s += 1
+            count += 1
+
+    def get_volume_segment(self, vol_idx: int, seg_idx: int, prefetch: bool = True,
+                           max_prefetch: int = None, epoch: int = None) -> bytes:
+        key = (vol_idx, seg_idx)
+        with self._cache_lock:
+            cached = self._cache.get(key)
+            if cached is not None:
+                self._cache.move_to_end(key)
+        if cached is not None:
+            if prefetch:
+                self._schedule_prefetch(vol_idx, seg_idx + 1, max_segs=max_prefetch, epoch=epoch)
+            return cached
+
+        fut = self._fetch_pool.submit(
+            key, lambda k=key: self._load_segment(k),
+            priority=0, is_prefetch=False, epoch=epoch,
+        )
+        if prefetch:
+            self._schedule_prefetch(vol_idx, seg_idx + 1, max_segs=max_prefetch, epoch=epoch)
         return fut.result()
 
     def read_volume_range(self, vol_idx: int, start: int, length: int, prefetch: bool = False) -> bytes:
@@ -326,7 +562,8 @@ class MultiVolumeVirtualReader:
             pos += take
         return bytes(out)
 
-    def iter_volume_range(self, vol_idx: int, start: int, end: int):
+    def iter_volume_range(self, vol_idx: int, start: int, end: int,
+                          max_prefetch: int = None, epoch: int = None):
         self.initialize()
         vsize = self.vol_sizes[vol_idx]
         ssize = self.vol_seg_sizes[vol_idx]
@@ -340,7 +577,9 @@ class MultiVolumeVirtualReader:
             if sidx >= nsegs:
                 break
             soff = pos - (sidx * ssize)
-            sdata = self.get_volume_segment(vol_idx, sidx, prefetch=True)
+            sdata = self.get_volume_segment(
+                vol_idx, sidx, prefetch=True, max_prefetch=max_prefetch, epoch=epoch
+            )
             if soff >= len(sdata):
                 break
             take = min(len(sdata) - soff, end - pos + 1)
@@ -372,18 +611,36 @@ class MultiVolumeVirtualReader:
         if start > end or start >= self.total_size:
             return
         end = min(end, self.total_size - 1)
+        req_len = end - start + 1
+        probe_thresh = min(2 * 1024 * 1024, max(1024, self.total_size // 4))
+        is_small_probe = (req_len <= probe_thresh)
+
+        if not is_small_probe:
+            prev = self._last_stream_pos
+            if prev is not None and abs(start - prev) > 4 * 1024 * 1024:
+                self._fetch_pool.bump_epoch()
+            self._last_stream_pos = start
+
+        cur_epoch = self._fetch_pool.epoch
+        max_pref = 2 if is_small_probe else None
         pos = start
         while pos <= end:
+            if not is_small_probe:
+                self._last_stream_pos = pos
             vidx = bisect.bisect_right(self.vol_offsets, pos) - 1
             vstart = self.vol_offsets[vidx]
             vend = vstart + self.vol_sizes[vidx] - 1
             local_start = pos - vstart
             local_end = min(end, vend) - vstart
-            for chunk in self.iter_volume_range(vidx, local_start, local_end):
+            for chunk in self.iter_volume_range(vidx, local_start, local_end, max_prefetch=max_pref, epoch=cur_epoch):
                 yield chunk
                 pos += len(chunk)
 
     def close(self):
+        try:
+            self._fetch_pool.shutdown()
+        except Exception:
+            pass
         try:
             self._executor.shutdown(wait=False, cancel_futures=True)
         except Exception:
@@ -1540,40 +1797,47 @@ class ArchiveStreamSession:
             if len(cur_iv) != 16:
                 return
 
+        decryptor = _StreamingAESCBCDecryptor(enc_key, cur_iv)
         carry = bytearray()
-        for raw_chunk in self._iter_packed_bytes(blk_start, blk_end):
-            if remaining_out <= 0:
-                break
-            if carry:
-                carry.extend(raw_chunk)
-                buf = bytes(carry)
-                carry.clear()
-            else:
-                buf = raw_chunk
+        try:
+            for raw_chunk in self._iter_packed_bytes(blk_start, blk_end):
+                if remaining_out <= 0:
+                    break
+                if carry:
+                    carry.extend(raw_chunk)
+                    buf = bytes(carry)
+                    carry.clear()
+                else:
+                    buf = raw_chunk
 
-            rem = len(buf) % 16
-            if rem:
-                carry.extend(buf[-rem:])
-                buf = buf[:-rem]
-            if not buf:
-                continue
-
-            next_iv = buf[-16:]
-            pt = aes_cbc_decrypt(enc_key, cur_iv, buf)
-            cur_iv = next_iv
-
-            if skip_front:
-                if skip_front >= len(pt):
-                    skip_front -= len(pt)
+                rem = len(buf) % 16
+                if rem:
+                    carry.extend(buf[-rem:])
+                    buf = buf[:-rem]
+                if not buf:
                     continue
-                pt = pt[skip_front:]
-                skip_front = 0
 
-            if len(pt) > remaining_out:
-                pt = pt[:remaining_out]
-            if pt:
-                yield pt
-                remaining_out -= len(pt)
+                ta0 = time.monotonic()
+                pt = decryptor.decrypt(buf)
+                ta1 = time.monotonic()
+                with self.reader._perf_lock:
+                    self.reader._perf_aes_s += (ta1 - ta0)
+                    self.reader._perf_aes_calls += 1
+
+                if skip_front:
+                    if skip_front >= len(pt):
+                        skip_front -= len(pt)
+                        continue
+                    pt = pt[skip_front:]
+                    skip_front = 0
+
+                if len(pt) > remaining_out:
+                    pt = pt[:remaining_out]
+                if pt:
+                    yield pt
+                    remaining_out -= len(pt)
+        finally:
+            decryptor.close()
 
     def close(self):
         self.reader.close()

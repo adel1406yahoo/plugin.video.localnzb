@@ -15,8 +15,8 @@ import xbmcgui
 from resources.lib import db
 
 ADDON_ID = "plugin.video.localnzb"
-APP_VERSION = "1.5.0"
-USER_AGENT = "Kodi-LocalNZB/1.5.0 (https://github.com/adel1406yahoo/plugin.video.localnzb)"
+APP_VERSION = "1.5.3"
+USER_AGENT = "Kodi-LocalNZB/1.5.3 (https://github.com/adel1406yahoo/plugin.video.localnzb)"
 LOG_PREFIX = "[LocalNZB-Sync]"
 
 TRAKT_API = "https://api.trakt.tv"

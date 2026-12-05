@@ -25,6 +25,9 @@ HEADERS = {
 
 SOURCE_SLOTS = ("src1", "src2", "src3")
 
+_AR_DIACRITICS_RE = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670\u0640]")
+_NON_WORD_RE = re.compile(r"[^\w\u0600-\u06FF]+")
+
 
 class Ctx:
     """سياق تشغيل جديد لكل استدعاء لضمان التوافق الكامل مع reuselanguageinvoker."""
@@ -159,6 +162,30 @@ def parse_rating(value):
         return None
 
 
+def clean_param(value):
+    v = (value or "").strip()
+    if not v or v.lower() in ("none", "null", "false") or (v.startswith("{") and v.endswith("}")):
+        return ""
+    if re.search(r"%[0-9A-Fa-f]{2}", v):
+        v = urllib.parse.unquote_plus(v).strip()
+    return v
+
+
+def normalize_title(text):
+    if not text:
+        return ""
+    t = _AR_DIACRITICS_RE.sub("", str(text).strip().lower())
+    t = (
+        t.replace("\u0623", "\u0627")
+        .replace("\u0625", "\u0627")
+        .replace("\u0622", "\u0627")
+        .replace("\u0629", "\u0647")
+        .replace("\u0649", "\u064a")
+    )
+    t = _NON_WORD_RE.sub(" ", t).strip()
+    return re.sub(r"\s+", " ", t)
+
+
 def apply_default_art(ctx, li):
     art = {}
     if os.path.exists(ctx.icon):
@@ -255,7 +282,58 @@ def catalog_requires_search(catalog):
     return "search" in (catalog.get("extraRequired") or [])
 
 
+def load_all_catalogs(ctx):
+    """جلب جميع الكتالوجات المتاحة من المصادر المفعّلة بالتوازي لمعالج AF3 Hub."""
+    sources = ctx.get_sources()
+    if not sources:
+        return []
+
+    def _fetch_src(src):
+        manifest = get_manifest(ctx, src)
+        entries = []
+        for cat in (manifest or {}).get("catalogs") or []:
+            if catalog_requires_search(cat):
+                continue
+            cat_type = cat.get("type", "movie")
+            cat_id = cat.get("id", "")
+            cat_name = cat.get("name") or cat_id
+            can_skip = "1" if catalog_supports_extra(cat, "skip") else "0"
+            plugin_url = ctx.build_url(
+                {
+                    "action": "catalog",
+                    "source": src["key"],
+                    "type": cat_type,
+                    "id": cat_id,
+                    "skip": "0",
+                    "can_skip": can_skip,
+                }
+            )
+            entries.append(
+                {
+                    "source": src,
+                    "type": cat_type,
+                    "id": cat_id,
+                    "name": cat_name,
+                    "plugin_url": plugin_url,
+                }
+            )
+        return entries
+
+    all_entries = []
+    with ThreadPoolExecutor(max_workers=min(4, len(sources))) as pool:
+        for res in pool.map(_fetch_src, sources):
+            all_entries.extend(res)
+    return all_entries
+
+
 def list_root(ctx):
+    try:
+        from resources.lib import tmdb_player
+
+        tmdb_player.ensure_player_auto(ctx)
+    except Exception as exc:
+        ctx.log(f"TMDb player check skipped: {exc}", xbmc.LOGWARNING)
+
     sources = ctx.get_sources()
     if not sources:
         xbmcgui.Dialog().ok(
@@ -278,6 +356,18 @@ def list_root(ctx):
         ctx.build_url({"action": "search_prompt", "source": "all"}),
         li_search,
         isFolder=False,
+    )
+
+    li_af3 = xbmcgui.ListItem(label="[COLOR FFE6B84C][B]إدارة Hub في Arctic Fuse 3[/B][/COLOR]")
+    apply_default_art(ctx, li_af3)
+    xbmcplugin.addDirectoryItem(
+        ctx.handle, ctx.build_url({"action": "af3_menu"}), li_af3, isFolder=True
+    )
+
+    li_tmdb = xbmcgui.ListItem(label="[COLOR FFE6B84C][B]إدارة مشغّل TMDb Helper[/B][/COLOR]")
+    apply_default_art(ctx, li_tmdb)
+    xbmcplugin.addDirectoryItem(
+        ctx.handle, ctx.build_url({"action": "tmdb_player_manage"}), li_tmdb, isFolder=False
     )
 
     li_refresh = xbmcgui.ListItem(label="تحديث المكتبات (مسح الكاش)")
@@ -450,10 +540,9 @@ def search_prompt(ctx, source_ref="all", media_type=""):
 def is_valid_search_query(query):
     if not query:
         return False
-    q = query.strip()
+    q = clean_param(query)
     if not q:
         return False
-    # تجاهل متغيرات الثيم غير المُترجمة عندما تكون خانة البحث فارغة في الودجت
     if q.startswith(("$INFO[", "$VAR[", "$PARAM[", "$ESCINFO[", "{")):
         return False
     return True
@@ -464,6 +553,7 @@ def search_library(ctx, source_ref="all", query="", media_type=""):
     xbmcplugin.setContent(ctx.handle, content_kind)
     xbmcplugin.addSortMethod(ctx.handle, xbmcplugin.SORT_METHOD_UNSORTED)
 
+    query = clean_param(query)
     if not is_valid_search_query(query):
         xbmcplugin.endOfDirectory(ctx.handle, succeeded=True, cacheToDisc=False)
         return
@@ -478,7 +568,7 @@ def search_library(ctx, source_ref="all", query="", media_type=""):
         xbmcplugin.endOfDirectory(ctx.handle, succeeded=True, cacheToDisc=False)
         return
 
-    q_search = urllib.parse.quote(query.strip(), safe="")
+    q_search = urllib.parse.quote(query, safe="")
     tasks = []
 
     for src in target_sources:
@@ -690,13 +780,31 @@ def build_kodi_stream_url(stream):
     return url
 
 
+def _format_stream_label(st, idx, source_name=""):
+    parts = [
+        (st.get("name") or "").strip(),
+        (st.get("title") or st.get("description") or "").strip(),
+    ]
+    text = " | ".join(p.replace("\n", " - ") for p in parts if p) or f"مصدر {idx}"
+    if source_name:
+        return f"[COLOR FFE6B84C][{source_name}][/COLOR] {text}"
+    return text
+
+
+def _finish_resolve(ctx, succeeded, play_item=None, final_url=""):
+    if ctx.handle >= 0:
+        xbmcplugin.setResolvedUrl(ctx.handle, succeeded, play_item or xbmcgui.ListItem())
+    elif succeeded and final_url:
+        xbmc.Player().play(final_url, play_item or xbmcgui.ListItem(path=final_url))
+
+
 def play_stream(ctx, source_ref, content_type, item_id):
     src = ctx.resolve_source(source_ref)
     if not src:
         xbmcgui.Dialog().notification(
             ctx.addon_name, "تعذر تحديد مصدر التشغيل", xbmcgui.NOTIFICATION_ERROR, 3000
         )
-        xbmcplugin.setResolvedUrl(ctx.handle, False, xbmcgui.ListItem())
+        _finish_resolve(ctx, False)
         return
 
     q_type = urllib.parse.quote(content_type, safe="")
@@ -719,30 +827,22 @@ def play_stream(ctx, source_ref, content_type, item_id):
             xbmcgui.NOTIFICATION_WARNING,
             3500,
         )
-        xbmcplugin.setResolvedUrl(ctx.handle, False, xbmcgui.ListItem())
+        _finish_resolve(ctx, False)
         return
 
     if len(playable) == 1 and ctx.get_bool("autoplay_single", True):
         chosen = playable[0]
     else:
-        labels = []
-        for idx, st in enumerate(playable, start=1):
-            parts = [
-                (st.get("name") or "").strip(),
-                (st.get("title") or st.get("description") or "").strip(),
-            ]
-            text = " | ".join(p.replace("\n", " - ") for p in parts if p)
-            labels.append(text or f"مصدر {idx}")
-
+        labels = [_format_stream_label(st, idx) for idx, st in enumerate(playable, start=1)]
         selected = xbmcgui.Dialog().select(f"اختر الجودة ({src['name']})", labels)
         if selected < 0:
-            xbmcplugin.setResolvedUrl(ctx.handle, False, xbmcgui.ListItem())
+            _finish_resolve(ctx, False)
             return
         chosen = playable[selected]
 
     final_url = build_kodi_stream_url(chosen)
     if not final_url:
-        xbmcplugin.setResolvedUrl(ctx.handle, False, xbmcgui.ListItem())
+        _finish_resolve(ctx, False)
         return
 
     play_item = xbmcgui.ListItem(path=final_url)
@@ -754,7 +854,280 @@ def play_stream(ctx, source_ref, content_type, item_id):
     if subs:
         play_item.setSubtitles(subs)
 
-    xbmcplugin.setResolvedUrl(ctx.handle, True, play_item)
+    _finish_resolve(ctx, True, play_item, final_url)
+
+
+def _fetch_streams_for_id(ctx, src, content_type, stream_id, timeout=12):
+    q_type = urllib.parse.quote(content_type, safe="")
+    q_id = urllib.parse.quote(stream_id, safe="")
+    api_url = f"{src['base_url']}/stream/{q_type}/{q_id}.json"
+    data = fetch_json(ctx, api_url, ttl=0, timeout=timeout)
+    raw_streams = (data if isinstance(data, dict) else {}).get("streams") or []
+    return [s for s in raw_streams if build_kodi_stream_url(s)]
+
+
+def _score_candidate_meta(item, norm_target, target_year, tmdb_id, imdb_id):
+    item_id = str(item.get("id") or "")
+    score = 0
+
+    if imdb_id and item_id == imdb_id:
+        score += 120
+    if tmdb_id:
+        if item_id == f"tmdb:{tmdb_id}":
+            score += 115
+        elif re.search(rf"(?:^|[^0-9]){re.escape(tmdb_id)}(?:$|[^0-9])", item_id):
+            score += 95
+
+    cand_name = normalize_title(item.get("name") or item.get("title") or "")
+    if norm_target and cand_name:
+        if cand_name == norm_target:
+            score += 80
+        elif norm_target in cand_name or cand_name in norm_target:
+            score += 45
+        else:
+            t_words = set(norm_target.split())
+            c_words = set(cand_name.split())
+            if t_words and c_words:
+                overlap = len(t_words & c_words) / float(max(len(t_words), len(c_words)))
+                if overlap >= 0.6:
+                    score += int(overlap * 40)
+
+    cand_year = parse_year(item.get("releaseInfo") or item.get("year") or item.get("released"))
+    if target_year and cand_year:
+        if cand_year == target_year:
+            score += 15
+        elif abs(cand_year - target_year) == 1:
+            score += 5
+
+    return score
+
+
+def _fallback_search_streams(
+    ctx, src, content_type, title, target_year, tmdb_id, imdb_id, season, episode, tried_ids
+):
+    if not title:
+        return []
+
+    manifest = get_manifest(ctx, src)
+    catalogs = (manifest or {}).get("catalogs") or []
+    q_search = urllib.parse.quote(title, safe="")
+
+    candidates = []
+    seen_ids = set()
+    for cat in catalogs:
+        if not catalog_supports_extra(cat, "search"):
+            continue
+        cat_type = cat.get("type", "movie")
+        if cat_type in ("movie", "series") and cat_type != content_type:
+            continue
+        q_type = urllib.parse.quote(cat_type, safe="")
+        q_id = urllib.parse.quote(cat.get("id", ""), safe="")
+        api_url = f"{src['base_url']}/catalog/{q_type}/{q_id}/search={q_search}.json"
+        data = fetch_json(ctx, api_url, ttl=300, timeout=10)
+        for item in (data if isinstance(data, dict) else {}).get("metas") or []:
+            item_type = item.get("type") or cat_type
+            if item_type != content_type:
+                continue
+            item_id = str(item.get("id") or "")
+            if not item_id or item_id in seen_ids:
+                continue
+            seen_ids.add(item_id)
+            candidates.append(item)
+
+    if not candidates:
+        return []
+
+    norm_target = normalize_title(title)
+    scored = []
+    for item in candidates:
+        sc = _score_candidate_meta(item, norm_target, target_year, tmdb_id, imdb_id)
+        if sc >= 45:
+            scored.append((sc, item))
+    scored.sort(key=lambda x: x[0], reverse=True)
+
+    found = []
+    for _, item in scored[:2]:
+        base_id = str(item.get("id") or "")
+        if not base_id:
+            continue
+
+        if content_type == "series" and season and episode:
+            ep_stream_id = f"{base_id}:{season}:{episode}"
+            if ep_stream_id not in tried_ids:
+                tried_ids.add(ep_stream_id)
+                streams = _fetch_streams_for_id(ctx, src, "series", ep_stream_id, timeout=12)
+                if streams:
+                    found.extend(streams)
+                    break
+
+            # في حال كان معرف الحلقة مختلفاً داخل meta (مثل بعض معرفات Tarboosh)
+            q_id = urllib.parse.quote(base_id, safe="")
+            meta_data = fetch_json(
+                ctx, f"{src['base_url']}/meta/series/{q_id}.json", ttl=3600, timeout=12
+            )
+            videos = ((meta_data if isinstance(meta_data, dict) else {}).get("meta") or {}).get(
+                "videos"
+            ) or []
+            for v in videos:
+                try:
+                    v_s = int(v.get("season", 0))
+                    v_e = int(v.get("episode", 0))
+                except (TypeError, ValueError):
+                    continue
+                if v_s == int(season) and v_e == int(episode):
+                    vid_id = str(v.get("id") or "")
+                    if vid_id and vid_id not in tried_ids:
+                        tried_ids.add(vid_id)
+                        streams = _fetch_streams_for_id(ctx, src, "series", vid_id, timeout=12)
+                        if streams:
+                            found.extend(streams)
+                    break
+            if found:
+                break
+        else:
+            if base_id not in tried_ids:
+                tried_ids.add(base_id)
+                streams = _fetch_streams_for_id(ctx, src, content_type, base_id, timeout=12)
+                if streams:
+                    found.extend(streams)
+                    break
+
+    return found
+
+
+def tmdb_play(ctx, params):
+    """تشغيل مباشر من TMDb Helper عبر البحث في جميع المصادر المفعّلة (Aradeb + Tarboosh)."""
+    sources = ctx.get_sources()
+    if not sources:
+        xbmcgui.Dialog().notification(
+            ctx.addon_name,
+            "لا توجد مصادر مفعّلة في ArabLite",
+            xbmcgui.NOTIFICATION_WARNING,
+            3500,
+        )
+        _finish_resolve(ctx, False)
+        return
+
+    raw_type = clean_param(params.get("type", "movie")).lower()
+    content_type = "series" if raw_type in ("series", "tv", "episode") else "movie"
+    tmdb_id = clean_param(params.get("tmdb_id", ""))
+    imdb_id = clean_param(params.get("imdb_id", ""))
+    if imdb_id and not imdb_id.startswith("tt"):
+        imdb_id = ""
+    season = clean_param(params.get("season", ""))
+    episode = clean_param(params.get("episode", ""))
+    title = clean_param(params.get("title", ""))
+    target_year = parse_year(clean_param(params.get("year", "")))
+
+    direct_ids = []
+    if content_type == "series":
+        if not (season and episode):
+            _finish_resolve(ctx, False)
+            return
+        if imdb_id:
+            direct_ids.append(f"{imdb_id}:{season}:{episode}")
+        if tmdb_id:
+            direct_ids.append(f"tmdb:{tmdb_id}:{season}:{episode}")
+    else:
+        if imdb_id:
+            direct_ids.append(imdb_id)
+        if tmdb_id:
+            direct_ids.append(f"tmdb:{tmdb_id}")
+
+    bg = xbmcgui.DialogProgressBG()
+    label_hint = title or (f"TMDB {tmdb_id}" if tmdb_id else imdb_id)
+    bg.create(ctx.addon_name, f"جاري البحث عن الروابط: {label_hint}")
+
+    collected = []
+    seen_urls = set()
+
+    def _collect_from_source(src):
+        src_streams = []
+        tried = set()
+        # المرحلة 1: استعلام مباشر بالمعرّفات (IMDb / TMDB)
+        for cid in direct_ids:
+            tried.add(cid)
+            res = _fetch_streams_for_id(ctx, src, content_type, cid, timeout=12)
+            if res:
+                src_streams.extend(res)
+
+        # المرحلة 2: البحث الاحتياطي بالاسم داخل كتالوج المصدر إذا لم تنجح المعرّفات المباشرة
+        if not src_streams and title:
+            res = _fallback_search_streams(
+                ctx,
+                src,
+                content_type,
+                title,
+                target_year,
+                tmdb_id,
+                imdb_id,
+                season,
+                episode,
+                tried,
+            )
+            if res:
+                src_streams.extend(res)
+
+        return src, src_streams
+
+    try:
+        with ThreadPoolExecutor(max_workers=min(4, len(sources))) as pool:
+            futures = [pool.submit(_collect_from_source, src) for src in sources]
+            for fut in futures:
+                try:
+                    src, src_streams = fut.result()
+                except Exception as exc:
+                    ctx.log(f"tmdb_play worker error: {exc}", xbmc.LOGWARNING)
+                    continue
+                for st in src_streams:
+                    f_url = build_kodi_stream_url(st)
+                    if not f_url or f_url in seen_urls:
+                        continue
+                    seen_urls.add(f_url)
+                    collected.append((src, st, f_url))
+    finally:
+        bg.close()
+
+    if not collected:
+        ctx.log(
+            f"tmdb_play found 0 streams for {content_type} tmdb={tmdb_id} imdb={imdb_id} "
+            f"S{season}E{episode} title={title}",
+            xbmc.LOGINFO,
+        )
+        xbmcgui.Dialog().notification(
+            ctx.addon_name,
+            f"لم يتم العثور على روابط لـ ({label_hint}) في المصادر المفعّلة",
+            xbmcgui.NOTIFICATION_WARNING,
+            4000,
+        )
+        _finish_resolve(ctx, False)
+        return
+
+    if len(collected) == 1 and ctx.get_bool("autoplay_single", True):
+        chosen_src, chosen_stream, final_url = collected[0]
+    else:
+        labels = [
+            _format_stream_label(st, idx, source_name=src["name"])
+            for idx, (src, st, _) in enumerate(collected, start=1)
+        ]
+        heading = f"اختر الرابط — {title}" if title else f"اختر الرابط ({ctx.addon_name})"
+        selected = xbmcgui.Dialog().select(heading, labels)
+        if selected < 0:
+            _finish_resolve(ctx, False)
+            return
+        chosen_src, chosen_stream, final_url = collected[selected]
+
+    ctx.log(f"tmdb_play resolved via [{chosen_src['name']}] for {label_hint}")
+    play_item = xbmcgui.ListItem(path=final_url)
+    subs = [
+        sub.get("url")
+        for sub in (chosen_stream.get("subtitles") or [])
+        if isinstance(sub, dict) and sub.get("url")
+    ]
+    if subs:
+        play_item.setSubtitles(subs)
+
+    _finish_resolve(ctx, True, play_item, final_url)
 
 
 def router():
@@ -797,6 +1170,12 @@ def router():
             params.get("type", "movie"),
             params.get("id", ""),
         )
+    elif action == "tmdb_play":
+        tmdb_play(ctx, params)
+    elif action == "tmdb_player_manage":
+        from resources.lib import tmdb_player
+
+        tmdb_player.manage_player(ctx)
     elif action == "search_prompt":
         search_prompt(
             ctx,
@@ -810,6 +1189,17 @@ def router():
             query=params.get("q") or params.get("query") or "",
             media_type=params.get("media_type", ""),
         )
+    elif action.startswith("af3_"):
+        from resources.lib import af3_hub
+
+        if action == "af3_menu":
+            af3_hub.list_af3_menu(ctx, apply_default_art)
+        elif action == "af3_add_hub":
+            af3_hub.add_or_update_hub(ctx, load_all_catalogs)
+        elif action == "af3_remove_hub":
+            af3_hub.remove_hub(ctx)
+        elif action == "af3_restore_backup":
+            af3_hub.restore_last_backup(ctx)
     elif action == "clear_cache":
         clear_cache(ctx)
     elif action == "settings":

@@ -142,6 +142,8 @@ class NZBServiceMonitor(xbmc.Monitor):
         self._start_proxy()
         self.player = NZBPlaybackMonitor(lambda: self.proxy)
         self._last_cloud_sync = 0.0
+        self._settings_dirty_at = 0.0
+        self._settings_lock = threading.Lock()
 
     def _get_port(self):
         addon = xbmcaddon.Addon(ADDON_ID)
@@ -168,6 +170,16 @@ class NZBServiceMonitor(xbmc.Monitor):
             threading.Thread(target=sync_manager.pull_all_from_provider, kwargs={"force": False}, daemon=True).start()
 
     def onSettingsChanged(self):
+        with self._settings_lock:
+            self._settings_dirty_at = time.monotonic()
+
+    def _maybe_apply_settings(self):
+        with self._settings_lock:
+            dirty_at = self._settings_dirty_at
+            if dirty_at <= 0.0 or (time.monotonic() - dirty_at) < 0.75:
+                return
+            self._settings_dirty_at = 0.0
+
         new_port = self._get_port()
         if new_port != self.current_port:
             if self.proxy:
@@ -178,9 +190,10 @@ class NZBServiceMonitor(xbmc.Monitor):
 
     def run(self):
         while not self.abortRequested():
+            self._maybe_apply_settings()
             self.player.tick()
             self._maybe_background_sync()
-            if self.waitForAbort(1):
+            if self.waitForAbort(0.5):
                 break
         if self.proxy:
             self.proxy.stop()

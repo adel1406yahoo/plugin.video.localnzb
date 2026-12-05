@@ -677,7 +677,7 @@ def _play_archive_or_probe(parsed: dict, nzb_path: str, is_resolved: bool, from_
         req_payload = dict(req_base)
         req_payload["password"] = password
         try:
-            res = _proxy_post(endpoint, req_payload, timeout=60)
+            res = _proxy_post(endpoint, req_payload, timeout=180)
         except Exception as e:
             xbmc.log("[LocalNZB] Archive proxy error for {}: {}".format(nzb_path, e), xbmc.LOGERROR)
             _notify("Local proxy error: {}".format(e), icon=xbmcgui.NOTIFICATION_ERROR)
